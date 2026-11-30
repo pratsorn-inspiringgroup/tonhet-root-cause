@@ -1,0 +1,860 @@
+{
+  "meta": {
+    "name": "Fix-It Copilot (แผน A) - ข้อมูลจำลอง",
+    "district": "บางนา",
+    "mock": true,
+    "note": "STAND-IN MOCK DATA. Built by the team to match the expected answers in the intent (30 reports, 2 not complaints, 6 duplicate groups, 19 tickets, 3 critical: G1, RPT-012, RPT-025; G6 = RPT-021..023 flood + clogged drain). Place names are real places in Bang Na, every complaint is invented. When the official A_fix_it_copilot.json is put in /data it is used instead of this file."
+  },
+  "areas": [
+    "บางนาเหนือ",
+    "บางนาใต้"
+  ],
+  "office": {
+    "name": "สำนักงานเขตบางนา (พิกัดโดยประมาณ)",
+    "lat": 13.6705,
+    "lng": 100.6043
+  },
+  "demo": {
+    "now": "2026-11-26T08:30:00+07:00",
+    "note": "Demo clock: the morning brief window is 16:30 yesterday to 08:30 today, relative to this time."
+  },
+  "morningBrief": {
+    "from": "16:30",
+    "to": "08:30",
+    "timezone": "+07:00"
+  },
+  "urgencyLevels": [
+    {
+      "level": 1,
+      "label": "วิกฤต",
+      "meaning": "อันตรายต่อชีวิตหรือทรัพย์สินทันที ต้องไปก่อน"
+    },
+    {
+      "level": 2,
+      "label": "เร่งด่วน",
+      "meaning": "กระทบการสัญจรหรือความปลอดภัย ควรจัดการภายในวัน"
+    },
+    {
+      "level": 3,
+      "label": "ปกติ",
+      "meaning": "รบกวนการใช้ชีวิต จัดการตามคิวภายในไม่กี่วัน"
+    },
+    {
+      "level": 4,
+      "label": "ไม่เร่งด่วน",
+      "meaning": "ปรับปรุงได้ตามแผนงาน"
+    }
+  ],
+  "categories": [
+    {
+      "id": "flood",
+      "name": "น้ำท่วมขัง",
+      "defaultUrgency": 2,
+      "team": "ฝ่ายโยธา (งานระบายน้ำ)",
+      "causedBy": [
+        "drain"
+      ],
+      "keywords": [
+        "น้ำท่วม",
+        "น้ำขัง",
+        "flood"
+      ],
+      "equipment": [
+        "เครื่องสูบน้ำ",
+        "กรวยกั้นจราจร"
+      ],
+      "safetyNote": "ตั้งป้ายเตือนน้ำลึก ระวังไฟฟ้ารั่วจากเสาไฟใกล้น้ำ",
+      "recurringCauseHint": "จุดนี้น่าจะเป็นที่ลุ่มหรือระบบระบายน้ำรับน้ำไม่พอ น้ำจึงท่วมซ้ำทุกครั้งที่ฝนตก"
+    },
+    {
+      "id": "drain",
+      "name": "ท่อระบายน้ำอุดตัน",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายโยธา (งานระบายน้ำ)",
+      "causedBy": [],
+      "keywords": [
+        "ท่อระบายน้ำ",
+        "ท่ออุดตัน",
+        "drain"
+      ],
+      "equipment": [
+        "รถดูดโคลน",
+        "ตะขอเปิดตะแกรง",
+        "ถุงขยะ"
+      ],
+      "safetyNote": "ใส่ถุงมือและรองเท้าบูท กั้นพื้นที่ขณะเปิดฝาท่อ",
+      "recurringCauseHint": "ท่อในแนวนี้น่าจะมีขยะหรือเศษวัสดุสะสม ควรลอกท่อทั้งช่วง ไม่ใช่เฉพาะตะแกรงเดียว"
+    },
+    {
+      "id": "road",
+      "name": "ถนนชำรุด/หลุมบ่อ",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายโยธา (งานถนน)",
+      "causedBy": [],
+      "keywords": [
+        "หลุม",
+        "ถนนทรุด",
+        "ทรุดตัว",
+        "pothole"
+      ],
+      "equipment": [
+        "ยางมะตอยสำเร็จรูป",
+        "กรวยกั้นจราจร"
+      ],
+      "safetyNote": "กั้นช่องจราจร ติดป้ายเตือนก่อนถึงจุดซ่อม 50 ม.",
+      "recurringCauseHint": "ผิวถนนหรือชั้นดินใต้ถนนช่วงนี้น่าจะเสื่อม การปะหลุมเฉพาะจุดทำให้กลับมาเป็นซ้ำ ควรซ่อมทั้งช่วง"
+    },
+    {
+      "id": "streetlight",
+      "name": "ไฟส่องสว่างดับ",
+      "defaultUrgency": 2,
+      "team": "ฝ่ายโยธา (งานไฟฟ้า)",
+      "causedBy": [],
+      "keywords": [
+        "ไฟถนน",
+        "ไฟส่องสว่าง",
+        "เสาไฟ",
+        "street light"
+      ],
+      "equipment": [
+        "รถกระเช้า",
+        "หลอดไฟสำรอง"
+      ],
+      "safetyNote": "ตัดไฟก่อนทำงาน ทำงานบนที่สูงต้องมีสายรัดนิรภัย",
+      "recurringCauseHint": "สายไฟหรือระบบจ่ายไฟของทั้งแนวซอยน่าจะมีปัญหา ไม่ใช่หลอดไฟดวงเดียว"
+    },
+    {
+      "id": "garbage",
+      "name": "ขยะตกค้าง",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายรักษาความสะอาดและสวนสาธารณะ",
+      "causedBy": [],
+      "keywords": [
+        "ขยะ",
+        "garbage",
+        "trash"
+      ],
+      "equipment": [
+        "รถเก็บขยะ",
+        "น้ำยาฆ่าเชื้อ"
+      ],
+      "safetyNote": "ใส่หน้ากากและถุงมือ ระวังของมีคมในถุงขยะ",
+      "recurringCauseHint": "รอบเก็บขยะของจุดนี้น่าจะไม่พอกับปริมาณขยะ ควรเพิ่มรอบหรือเพิ่มถัง"
+    },
+    {
+      "id": "tree",
+      "name": "ต้นไม้/กิ่งไม้",
+      "defaultUrgency": 1,
+      "team": "ฝ่ายรักษาความสะอาดและสวนสาธารณะ (งานสวน)",
+      "causedBy": [],
+      "keywords": [
+        "ต้นไม้",
+        "กิ่งไม้",
+        "tree",
+        "branch"
+      ],
+      "equipment": [
+        "เลื่อยยนต์",
+        "รถกระเช้า",
+        "รถบรรทุก"
+      ],
+      "safetyNote": "กั้นพื้นที่รัศมี 10 ม. ถ้าพาดสายไฟต้องประสานการไฟฟ้านครหลวงก่อน",
+      "recurringCauseHint": "ต้นไม้ในแนวนี้น่าจะไม่ได้ตัดแต่งกิ่งตามรอบ ควรสำรวจและตัดแต่งทั้งแนว"
+    },
+    {
+      "id": "walkway",
+      "name": "ทางเท้า/ฝาท่อชำรุด",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายโยธา (งานถนน)",
+      "causedBy": [],
+      "keywords": [
+        "ฝาท่อ",
+        "ทางเท้า",
+        "กระเบื้อง"
+      ],
+      "equipment": [
+        "ฝาท่อสำรอง",
+        "แผงกั้น",
+        "ปูนซ่อมเร็ว"
+      ],
+      "safetyNote": "กั้นช่องเปิดทันทีที่ถึงจุด ห้ามปล่อยช่องเปิดทิ้งไว้",
+      "recurringCauseHint": "ทางเท้าย่านนี้น่าจะทรุดโทรมทั้งแนว ควรสำรวจทั้งช่วงแทนการซ่อมทีละจุด"
+    },
+    {
+      "id": "animal",
+      "name": "สัตว์จรจัด/ซากสัตว์",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายสิ่งแวดล้อมและสุขาภิบาล",
+      "causedBy": [
+        "garbage"
+      ],
+      "keywords": [
+        "หมาจร",
+        "สุนัข",
+        "ซากสัตว์",
+        "ซากหมา",
+        "dog"
+      ],
+      "equipment": [
+        "กรงจับสัตว์",
+        "ถุงใส่ซาก",
+        "น้ำยาฆ่าเชื้อ"
+      ],
+      "safetyNote": "ระวังสัตว์กัด ใส่ถุงมือหนา",
+      "recurringCauseHint": "แหล่งอาหาร เช่น กองขยะ ในบริเวณนี้น่าจะดึงดูดสัตว์จรจัด"
+    },
+    {
+      "id": "nuisance",
+      "name": "เสียง/กลิ่นรบกวน",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายสิ่งแวดล้อมและสุขาภิบาล",
+      "causedBy": [
+        "garbage"
+      ],
+      "keywords": [
+        "เสียงดัง",
+        "กลิ่น",
+        "เหม็น",
+        "smell",
+        "noise"
+      ],
+      "equipment": [
+        "เครื่องวัดเสียง (ถ้าเป็นเสียง)",
+        "ไฟฉายและถุงมือสำหรับตรวจท่อหรือกองขยะ (ถ้าเป็นกลิ่น)"
+      ],
+      "safetyNote": "เสียง: ตรวจวัดในช่วงเวลาที่ถูกร้องเรียน กลิ่น: หาต้นทาง เช่น ท่อระบายน้ำหรือขยะตกค้าง และใส่หน้ากาก",
+      "recurringCauseHint": "แหล่งกำเนิดเสียงหรือกลิ่นเดิมยังไม่ถูกแก้ ควรตรวจหาต้นทางและออกคำสั่งให้แก้ไข"
+    },
+    {
+      "id": "traffic",
+      "name": "สัญญาณไฟจราจร",
+      "defaultUrgency": 2,
+      "team": "ฝ่ายเทศกิจ (ประสานจราจร)",
+      "causedBy": [],
+      "keywords": [
+        "สัญญาณไฟ",
+        "ไฟจราจร",
+        "traffic light"
+      ],
+      "equipment": [
+        "กรวยกั้นจราจร",
+        "เสื้อสะท้อนแสง"
+      ],
+      "safetyNote": "ประสานตำรวจจราจรมาอำนวยการจราจรระหว่างซ่อม",
+      "recurringCauseHint": "ตู้ควบคุมหรือสายไฟของสัญญาณไฟจราจรจุดนี้น่าจะชำรุด ควรตรวจทั้งระบบ"
+    },
+    {
+      "id": "other",
+      "name": "อื่นๆ (แผงลอย/สายสื่อสาร)",
+      "defaultUrgency": 3,
+      "team": "ฝ่ายเทศกิจ",
+      "causedBy": [],
+      "keywords": [
+        "แผงลอย",
+        "สายไฟ",
+        "สายสื่อสาร",
+        "wire",
+        "cable"
+      ],
+      "equipment": [
+        "แผงกั้น",
+        "บันได"
+      ],
+      "safetyNote": "ถ้าเป็นสายไฟห้อยต่ำ ห้ามสัมผัส ประสานเจ้าของสาย",
+      "recurringCauseHint": "ปัญหาเดิมในพื้นที่นี้ยังไม่ถูกแก้ที่ต้นเหตุ ควรสำรวจพื้นที่และประสานเจ้าของ"
+    }
+  ],
+  "duplicateRule": {
+    "sameCategory": true,
+    "maxMeters": 100,
+    "maxHours": 24,
+    "exceptions": [
+      {
+        "categories": [
+          "flood",
+          "drain"
+        ],
+        "note": "น้ำท่วมกับท่อระบายน้ำอุดตันที่จุดเดียวกันนับเป็นเรื่องเดียว (G6)"
+      }
+    ]
+  },
+  "complaints": [
+    {
+      "id": "RPT-001",
+      "lang": "th",
+      "text": "ต้นไม้ใหญ่ล้มขวางถนนบางนา-ตราด ขาออก รถผ่านไม่ได้ 1 เลน",
+      "imageCaption": "ต้นไม้ล้มทับครึ่งถนน รถติดยาว",
+      "address": "ถนนบางนา-ตราด กม.1",
+      "lat": 13.6685,
+      "lng": 100.615,
+      "reportedAt": "2026-11-26T06:20:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "tree",
+        "urgency": 1
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-002",
+      "lang": "th",
+      "text": "ต้นไม้ล้มทับรถเก๋งที่จอดริมถนน มีคนติดอยู่ข้างในหรือเปล่าไม่แน่ใจ",
+      "imageCaption": "ลำต้นไม้ทับหลังคารถยนต์",
+      "address": "ถนนบางนา-ตราด กม.1",
+      "lat": 13.6686,
+      "lng": 100.6151,
+      "reportedAt": "2026-11-26T06:35:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "tree",
+        "urgency": 1
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-003",
+      "lang": "en",
+      "text": "A big tree fell across Bang Na-Trat road and blocks one lane.",
+      "imageCaption": "Fallen tree across the road, traffic backing up",
+      "address": "Bang Na-Trat Rd km 1",
+      "lat": 13.6684,
+      "lng": 100.6149,
+      "reportedAt": "2026-11-26T06:50:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "tree",
+        "urgency": 1
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-004",
+      "lang": "th",
+      "text": "ไฟถนนซอยอุดมสุข 37 ดับทั้งซอย มืดมาก เดินกลับบ้านกลัว",
+      "imageCaption": "ซอยมืดสนิทตอนกลางคืน",
+      "address": "ซอยอุดมสุข 37",
+      "lat": 13.672,
+      "lng": 100.604,
+      "reportedAt": "2026-11-25T20:15:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "streetlight",
+        "urgency": 2
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-005",
+      "lang": "en",
+      "text": "Street lights on Udomsuk 37 are all out, it is very dark at night.",
+      "address": "Soi Udomsuk 37",
+      "lat": 13.6721,
+      "lng": 100.6042,
+      "reportedAt": "2026-11-26T05:50:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "streetlight",
+        "urgency": 2
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-006",
+      "lang": "th",
+      "text": "เสาไฟหน้าซอยอุดมสุข 37 ไม่ติดมาหลายวันแล้ว",
+      "address": "ซอยอุดมสุข 37",
+      "lat": 13.6719,
+      "lng": 100.6039,
+      "reportedAt": "2026-11-26T19:40:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "streetlight",
+        "urgency": 2
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-007",
+      "lang": "th",
+      "text": "ขยะกองเต็มข้างตลาดนัดบางนา ไม่มีรถมาเก็บ 3 วัน",
+      "imageCaption": "กองถุงขยะสูงข้างตลาด มีแมลงวันตอม",
+      "address": "ข้างตลาดนัดบางนา",
+      "lat": 13.665,
+      "lng": 100.602,
+      "reportedAt": "2026-11-26T09:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "garbage",
+        "urgency": 3
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-008",
+      "lang": "th",
+      "text": "ขยะล้นถังข้างตลาด ถุงขยะแตกเลอะทางเดิน",
+      "address": "ข้างตลาดนัดบางนา",
+      "lat": 13.6651,
+      "lng": 100.6021,
+      "reportedAt": "2026-11-26T09:30:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "garbage",
+        "urgency": 3
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-009",
+      "lang": "th",
+      "text": "ถนนหน้าโรงเรียนเป็นหลุมลึกหลายหลุม มอเตอร์ไซค์ล้มมาแล้ว",
+      "imageCaption": "หลุมบนผิวถนนลึกประมาณ 15 ซม.",
+      "address": "หน้าโรงเรียน ซอยสรรพาวุธ",
+      "lat": 13.67,
+      "lng": 100.598,
+      "reportedAt": "2026-11-25T16:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "road",
+        "urgency": 2
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-010",
+      "lang": "en",
+      "text": "Deep potholes in front of the school damaged my tire.",
+      "address": "In front of the school, Soi Sanphawut",
+      "lat": 13.6701,
+      "lng": 100.5981,
+      "reportedAt": "2026-11-26T08:20:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "road",
+        "urgency": 2
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-011",
+      "lang": "th",
+      "text": "หมาจรหลายตัวคุ้ยกองขยะแถวตลาด เห่าและวิ่งไล่เด็กนักเรียน",
+      "imageCaption": "สุนัขหลายตัวรุมคุ้ยถุงขยะ",
+      "address": "ทางเข้าตลาดนัดบางนา",
+      "lat": 13.6655,
+      "lng": 100.6028,
+      "reportedAt": "2026-11-26T10:10:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "animal",
+        "urgency": 3
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-012",
+      "lang": "th",
+      "text": "ฝาท่อริมทางเท้าหายไป เป็นหลุมเปิดโล่ง เด็กและคนแก่อาจตกลงไปได้",
+      "imageCaption": "ช่องท่อเปิดโล่งกลางทางเท้า ไม่มีเครื่องกั้น",
+      "address": "ทางเท้าหน้าห้างเซ็นทรัลบางนา",
+      "lat": 13.663,
+      "lng": 100.61,
+      "reportedAt": "2026-11-26T11:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "walkway",
+        "urgency": 1
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-013",
+      "lang": "th",
+      "text": "สัญญาณไฟจราจรแยกบางนาดับ รถติดมาก ไม่มีเจ้าหน้าที่",
+      "imageCaption": "แยกที่ไฟจราจรดับ รถติดทุกทิศ",
+      "address": "แยกบางนา",
+      "lat": 13.668,
+      "lng": 100.607,
+      "reportedAt": "2026-11-26T07:55:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "traffic",
+        "urgency": 2
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-014",
+      "lang": "en",
+      "text": "Traffic light at the Bang Na intersection is out and cars are stuck.",
+      "address": "Bang Na intersection",
+      "lat": 13.6681,
+      "lng": 100.6071,
+      "reportedAt": "2026-11-26T08:10:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "traffic",
+        "urgency": 2
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-015",
+      "lang": "th",
+      "text": "กลิ่นเหม็นมากลอยมาถึงหน้าบ้าน น่าจะมาจากแถวตลาด",
+      "address": "ซอยข้างตลาดนัดบางนา",
+      "lat": 13.666,
+      "lng": 100.602,
+      "reportedAt": "2026-11-26T10:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "nuisance",
+        "urgency": 3
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-016",
+      "lang": "th",
+      "text": "หลุมหน้าโรงเรียนยังไม่มีใครมาซ่อม",
+      "address": "หน้าโรงเรียน ซอยสรรพาวุธ",
+      "lat": 13.6702,
+      "lng": 100.598,
+      "reportedAt": "2026-11-23T09:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "road",
+        "urgency": 3
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-017",
+      "lang": "th",
+      "text": "ไฟถนนท้ายซอยอุดมสุข 37 ดับ 1 ต้น",
+      "address": "ท้ายซอยอุดมสุข 37",
+      "lat": 13.6755,
+      "lng": 100.604,
+      "reportedAt": "2026-11-26T19:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "streetlight",
+        "urgency": 3
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-018",
+      "lang": "th",
+      "text": "ไซต์ก่อสร้างเปิดเครื่องจักรเสียงดังหลังสี่ทุ่มทุกคืน",
+      "address": "ซอยบางนา-ตราด 25",
+      "lat": 13.676,
+      "lng": 100.6075,
+      "reportedAt": "2026-11-25T22:30:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "nuisance",
+        "urgency": 4
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-019",
+      "lang": "th",
+      "text": "แผงลอยตั้งกีดขวางทางเท้า คนเดินต้องลงไปเดินบนถนน",
+      "imageCaption": "แผงลอยเต็มทางเท้า คนเดินลงถนน",
+      "address": "หน้าสถานี BTS บางนา",
+      "lat": 13.6665,
+      "lng": 100.6035,
+      "reportedAt": "2026-11-26T12:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "other",
+        "urgency": 3
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-020",
+      "lang": "th",
+      "text": "ท่อระบายน้ำหน้าหมู่บ้านอุดตัน มีเศษปูนอุด",
+      "address": "หน้าหมู่บ้าน ซอยบางนา-ตราด 34",
+      "lat": 13.674,
+      "lng": 100.616,
+      "reportedAt": "2026-11-26T08:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "drain",
+        "urgency": 3
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-021",
+      "lang": "th",
+      "text": "น้ำท่วมขังหน้าปากซอยสุขุมวิท 107 รถผ่านลำบากมาก",
+      "imageCaption": "ถนนมีน้ำขังสูงประมาณครึ่งล้อรถ หน้าปากซอย",
+      "address": "ปากซอยสุขุมวิท 107",
+      "lat": 13.6612,
+      "lng": 100.605,
+      "reportedAt": "2026-11-26T07:10:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "flood",
+        "urgency": 2
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-022",
+      "lang": "en",
+      "text": "The drain at the entrance of Sukhumvit 107 is completely blocked with trash, water cannot go down.",
+      "imageCaption": "Drain grate fully covered with plastic waste",
+      "address": "Sukhumvit 107 entrance",
+      "lat": 13.6613,
+      "lng": 100.6052,
+      "reportedAt": "2026-11-26T07:40:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "drain",
+        "urgency": 2
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-023",
+      "lang": "th",
+      "text": "ถนนหน้าซอยสุขุมวิท 107 มีน้ำขังตั้งแต่เช้า มอเตอร์ไซค์เครื่องดับหลายคัน",
+      "address": "ปากซอยสุขุมวิท 107",
+      "lat": 13.6611,
+      "lng": 100.6049,
+      "reportedAt": "2026-11-26T08:05:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "flood",
+        "urgency": 2
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-024",
+      "lang": "th",
+      "text": "กระเบื้องทางเท้าแตกและยก คนแก่สะดุดล้มบ่อย",
+      "imageCaption": "กระเบื้องทางเท้าแตกยกสูง",
+      "address": "ทางเท้าถนนสรรพาวุธ",
+      "lat": 13.664,
+      "lng": 100.613,
+      "reportedAt": "2026-11-26T10:40:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "walkway",
+        "urgency": 3
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-025",
+      "lang": "th",
+      "text": "กิ่งไม้ใหญ่หักห้อยพาดสายไฟ มีประกายไฟเป็นช่วงๆ อยู่เหนือป้ายรถเมล์",
+      "imageCaption": "กิ่งไม้พาดสายไฟเหนือป้ายรถเมล์ มีประกายไฟ",
+      "address": "ป้ายรถเมล์ถนนเทพรัตน",
+      "lat": 13.6595,
+      "lng": 100.612,
+      "reportedAt": "2026-11-26T06:50:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "tree",
+        "urgency": 1
+      },
+      "area": "บางนาใต้"
+    },
+    {
+      "id": "RPT-026",
+      "lang": "en",
+      "text": "Communication cables are hanging very low in front of house no. 88, kids play there.",
+      "imageCaption": "Cables sagging close to the ground",
+      "address": "Soi Bang Na-Trat 18",
+      "lat": 13.67,
+      "lng": 100.61,
+      "reportedAt": "2026-11-26T14:00:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "other",
+        "urgency": 2
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-027",
+      "lang": "th",
+      "text": "มีซากหมาตายอยู่ริมถนน เริ่มส่งกลิ่น",
+      "imageCaption": "ซากสัตว์ริมถนน",
+      "address": "ถนนบางนา-ตราด ซอย 23",
+      "lat": 13.671,
+      "lng": 100.6125,
+      "reportedAt": "2026-11-26T09:50:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "animal",
+        "urgency": 3
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-028",
+      "lang": "th",
+      "text": "ถนนหน้าหมู่บ้านทรุดตัวเป็นร่องยาว รถยนต์ท้องครูด",
+      "address": "ซอยอุดมสุข 42",
+      "lat": 13.6765,
+      "lng": 100.599,
+      "reportedAt": "2026-11-26T11:30:00+07:00",
+      "expected": {
+        "isComplaint": true,
+        "category": "road",
+        "urgency": 3
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-029",
+      "lang": "th",
+      "text": "ขอบคุณเจ้าหน้าที่เขตที่มาเก็บกิ่งไม้ให้เร็วมากค่ะ",
+      "address": "ซอยสรรพาวุธ 5",
+      "lat": 13.669,
+      "lng": 100.6,
+      "reportedAt": "2026-11-26T13:00:00+07:00",
+      "expected": {
+        "isComplaint": false,
+        "category": null,
+        "urgency": null
+      },
+      "area": "บางนาเหนือ"
+    },
+    {
+      "id": "RPT-030",
+      "lang": "th",
+      "text": "ขอสอบถามเวลาเปิดทำการของสำนักงานเขตบางนาวันเสาร์ครับ",
+      "reportedAt": "2026-11-26T13:20:00+07:00",
+      "expected": {
+        "isComplaint": false,
+        "category": null,
+        "urgency": null
+      },
+      "area": "บางนาใต้"
+    }
+  ],
+  "expected": {
+    "received": 30,
+    "incoming": 28,
+    "notComplaintIds": [
+      "RPT-029",
+      "RPT-030"
+    ],
+    "groups": [
+      {
+        "id": "G1",
+        "complaintIds": [
+          "RPT-001",
+          "RPT-002",
+          "RPT-003"
+        ],
+        "category": "tree",
+        "urgency": 1,
+        "rootCause": null
+      },
+      {
+        "id": "G2",
+        "complaintIds": [
+          "RPT-004",
+          "RPT-005",
+          "RPT-006"
+        ],
+        "category": "streetlight",
+        "urgency": 2,
+        "rootCause": null
+      },
+      {
+        "id": "G3",
+        "complaintIds": [
+          "RPT-007",
+          "RPT-008"
+        ],
+        "category": "garbage",
+        "urgency": 3,
+        "rootCause": null
+      },
+      {
+        "id": "G4",
+        "complaintIds": [
+          "RPT-009",
+          "RPT-010"
+        ],
+        "category": "road",
+        "urgency": 2,
+        "rootCause": null
+      },
+      {
+        "id": "G5",
+        "complaintIds": [
+          "RPT-013",
+          "RPT-014"
+        ],
+        "category": "traffic",
+        "urgency": 2,
+        "rootCause": null
+      },
+      {
+        "id": "G6",
+        "complaintIds": [
+          "RPT-021",
+          "RPT-022",
+          "RPT-023"
+        ],
+        "category": "flood",
+        "urgency": 2,
+        "rootCause": "ท่อระบายน้ำอุดตันที่ปากซอยทำให้น้ำท่วมขัง"
+      }
+    ],
+    "tickets": 19,
+    "criticalTicketIds": [
+      "G1",
+      "RPT-012",
+      "RPT-025"
+    ],
+    "rootCauseLinks": [
+      {
+        "from": "G3",
+        "to": "RPT-011",
+        "reason": "กองขยะข้างตลาดดึงดูดหมาจรมาคุ้ยขยะ"
+      },
+      {
+        "from": "G3",
+        "to": "RPT-015",
+        "reason": "กลิ่นเหม็นน่าจะมาจากกองขยะข้างตลาด"
+      }
+    ],
+    "recurring": [
+      {
+        "category": "road",
+        "ticketIds": [
+          "G4",
+          "RPT-016"
+        ]
+      },
+      {
+        "category": "streetlight",
+        "ticketIds": [
+          "G2",
+          "RPT-017"
+        ]
+      },
+      {
+        "category": "walkway",
+        "ticketIds": [
+          "RPT-012",
+          "RPT-024"
+        ]
+      }
+    ]
+  }
+}

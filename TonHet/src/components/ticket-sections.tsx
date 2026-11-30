@@ -387,28 +387,41 @@ function ComplaintItem({ c }: { c: Complaint }) {
       )}
 
       {(c.classification || c.mergeReason) && (
-        <details className="group text-lg">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">
-            <Icon name="chevronRight" className="transition-transform group-open:rotate-90" />
+        <section
+          aria-label={`เหตุผลของ AI สำหรับเรื่อง ${c.id}`}
+          className="rounded-lg bg-brand-tint px-4 py-3 ring-1 ring-brand/25 ring-inset"
+        >
+          <h4 className="flex items-center gap-2 text-lg font-semibold text-brand">
+            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand text-brand-foreground">
+              <Icon name="lightbulb" className="size-5" />
+            </span>
             เหตุผลของ AI
-          </summary>
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 px-2 pt-2 pb-1">
+          </h4>
+          <dl className="mt-3 flex flex-col gap-3">
             {c.classification && (
-              <>
-                <dt className="text-muted-foreground">จัดหมวด</dt>
-                <dd>
-                  {CATEGORIES[c.classification.category].name} · ระดับ {c.classification.urgency} — {c.classification.reason}
-                </dd>
-              </>
+              <div className="flex flex-col gap-1">
+                <dt className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+                  จัดเป็น
+                  <span className="inline-flex h-8 items-center rounded-md bg-background px-2 font-semibold text-brand">
+                    {CATEGORIES[c.classification.category].name}
+                  </span>
+                  <UrgencyInline level={c.classification.urgency} />
+                  {!c.classification.isComplaint && <Tag tone="warning">ไม่ใช่เรื่องร้องเรียน</Tag>}
+                </dt>
+                <dd className="text-lg leading-relaxed font-medium text-pretty text-foreground">{c.classification.reason}</dd>
+              </div>
             )}
             {c.mergeReason && (
-              <>
-                <dt className="text-muted-foreground">รวมเรื่อง</dt>
-                <dd>{c.mergeReason}</dd>
-              </>
+              <div className="flex flex-col gap-1 border-t border-brand/15 pt-3">
+                <dt className="flex items-center gap-2 text-base text-muted-foreground">
+                  <Icon name="link" className="size-4 text-brand" />
+                  รวมเข้าใบงานนี้เพราะ
+                </dt>
+                <dd className="text-lg leading-relaxed font-medium text-pretty text-foreground">{c.mergeReason}</dd>
+              </div>
             )}
           </dl>
-        </details>
+        </section>
       )}
     </li>
   );

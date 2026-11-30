@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { isMockMode } from "@/lib/api";
+import { BrandMark } from "./brand-mark";
 import { DisplaySettings } from "./display-settings";
 import { NavLinks, NavList } from "./nav-links";
 import { Icon } from "./ui/icon";
@@ -30,14 +31,9 @@ export function AppSidebar() {
       className="flex flex-col gap-4 border-b border-border bg-background p-3 lg:fixed lg:inset-y-3 lg:left-3 lg:z-20 lg:w-72 lg:overflow-y-auto lg:rounded-2xl lg:border lg:p-4 lg:shadow-card"
     >
       <div className="flex items-center gap-3 px-1">
-        <span
-          aria-hidden
-          className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-xl font-bold text-brand-glyph"
-        >
-          ต
-        </span>
+        <BrandMark className="size-11" />
         <span className="min-w-0">
-          <span className="block text-xl leading-tight font-semibold">ต้นเหตุ</span>
+          <span className="block text-xl leading-tight font-semibold">TonHet - ต้นเหตุ</span>
           <span className="block truncate text-base text-muted-foreground">สำนักงานเขตบางนา</span>
         </span>
       </div>

@@ -64,9 +64,9 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
     <div className="flex flex-col">
       <BrandHeader
         eyebrow={
-          <Link href="/" className={buttonClass({ variant: "ghost", size: "sm", className: "text-brand-foreground hover:bg-white/12" })}>
-            <Icon name="arrowLeft" />
-            ใบงานทั้งหมด
+          <Link href="/" className={buttonClass({ variant: "onBrandSolid", className: "group pr-5" })}>
+            <Icon name="arrowLeft" className="transition-transform group-hover:-translate-x-0.5" />
+            กลับไปใบงานทั้งหมด
           </Link>
         }
         title={

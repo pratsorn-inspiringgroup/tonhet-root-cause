@@ -25,7 +25,7 @@ export function BrandHeader({
 }) {
   return (
     <header className="rounded-2xl bg-brand px-6 pt-5 pb-16 text-brand-foreground max-md:-mx-4 max-md:-mt-4 max-md:rounded-none">
-      {eyebrow && <div className="mb-2 -ml-2">{eyebrow}</div>}
+      {eyebrow && <div className="mb-4">{eyebrow}</div>}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl leading-snug font-bold text-balance">{title}</h1>

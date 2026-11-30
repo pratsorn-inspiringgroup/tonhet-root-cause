@@ -59,7 +59,7 @@ export default async function EvalPage() {
         <h1 className="text-3xl font-bold">วัดผลเทียบเฉลย</h1>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-lg text-muted-foreground">
           <span>
-            นับเฉพาะ <span className="font-semibold text-foreground tabular-nums">{num(r.counted)}</span> เรื่องตั้งต้น ไม่นับเรื่องที่นำเข้าสด
+            นับเฉพาะ{r.counted !== null && <> <span className="font-semibold text-foreground tabular-nums">{num(r.counted)}</span></>} เรื่องตั้งต้น ไม่นับเรื่องที่นำเข้าสด
           </span>
           {r.runAt && <time dateTime={r.runAt}>รันเมื่อ {dateTime(r.runAt)}</time>}
           {r.model && <span>โมเดล {r.model}</span>}

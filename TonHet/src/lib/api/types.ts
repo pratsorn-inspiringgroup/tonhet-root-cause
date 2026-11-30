@@ -137,6 +137,8 @@ export interface FixProposal {
   priority: "ด่วนที่สุด" | "ด่วน" | "ตามคิว";
   /** มาจากความเชื่อมโยงไหน ถ้าไม่มีคือเสนอจากใบงานเดียว */
   linkId?: string;
+  /** true = เจ้าหน้าที่ยืนยันต้นเหตุครบทุกรายการแล้ว ขึ้น "พร้อมส่งทีม" ได้ ไม่มี = ดูจากผลยืนยันของ linkId */
+  readyToDispatch?: boolean;
 }
 
 export type PipelineStepId = "classify" | "retrieve" | "verify" | "rootCause" | "impact" | "generate";
@@ -219,8 +221,8 @@ export interface Overview {
 export interface ImportSource {
   id: string;
   fileName: string;
-  /** null = อ่านไฟล์ไม่ได้ */
-  count: number | null;
+  /** จำนวนเรื่องในไฟล์ ไม่มี = ไม่ทราบ (API จริงส่งแค่ชื่อไฟล์) */
+  count?: number;
   note?: string;
 }
 
@@ -257,7 +259,8 @@ export interface EvalResult {
   duplicateGroups: { matched: number; total: number };
   tickets: { system: number; reference: number };
   links: { matched: number; total: number; extra: number };
-  counted: number;
+  /** จำนวนเรื่องตั้งต้นที่นับ null = API ไม่ได้ส่งมา */
+  counted: number | null;
   runAt: string | null;
   model: string | null;
 }

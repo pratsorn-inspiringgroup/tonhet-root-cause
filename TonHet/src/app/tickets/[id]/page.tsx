@@ -151,7 +151,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
         </Card>
       )}
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <CauseSection d={d} />
           <ImpactSection d={d} />

@@ -115,7 +115,7 @@ export function IntakePanel({ sources }: { sources: ImportSource[] }) {
     ...sources.map((s) => ({
       id: s.id,
       title: s.fileName,
-      meta: [s.count === null ? "อ่านไฟล์ไม่ได้" : `${s.count} เรื่อง`, s.note].filter(Boolean).join(" · "),
+      meta: [s.count !== undefined && `${s.count} เรื่อง`, s.note].filter(Boolean).join(" · "),
     })),
     ...(upload ? [{ id: "upload", title: upload.name, meta: "ไฟล์จากเครื่อง" }] : []),
   ];
@@ -264,7 +264,9 @@ function JobProgress({ job }: { job: ImportJob }) {
   // API จริงนับเฉพาะขั้นจัดหมวด ครบทุกเรื่องแล้วยังมีขั้นอื่นต่อ แถบจึงไม่เต็มจนกว่างานจะจบ
   const pct = job.done ? 100 : total ? Math.min(95, Math.round(((done + failed) / total) * 100)) : 0;
   // ไม่มีสถานะรายเรื่อง (API จริง) บอกขั้นที่กำลังทำแทน
-  const stepNote = !job.done && step && job.items.length === 0 ? ` · ขั้น${stepName(step)}` : "";
+  const live = job.items.length === 0;
+  const stepNote =
+    job.done || !live ? "" : step ? ` · ขั้น${stepName(step)}` : total > 0 && done + failed >= total ? " · กำลังรวมเรื่องซ้ำและหาต้นเหตุ" : "";
 
   return (
     <section aria-label="ความคืบหน้าการนำเข้า" className="fade-in flex flex-col gap-3 border-t border-border pt-4">

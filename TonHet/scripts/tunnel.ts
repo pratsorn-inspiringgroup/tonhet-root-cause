@@ -1,4 +1,5 @@
 // bun run tunnel: build แอป เปิด next start แล้วเปิด Cloudflare Quick Tunnel ให้ได้ลิงก์สาธารณะ
+// เลือกพอร์ต: bun run tunnel -- --port 3030 (ไม่ใส่ใช้ env PORT หรือ 3000)
 // ระหว่างรัน กด r = build ใหม่ (ลิงก์เดิม) / q = ออก (รองรับแป้นภาษาไทย: พ = r, ๆ = q)
 // ต้องติดตั้ง cloudflared ก่อน: winget install --id Cloudflare.cloudflared (Windows) หรือ brew install cloudflared (macOS)
 

@@ -1,16 +1,17 @@
 import "server-only";
-import type * as W from "./contract";
+import type * as S from "../../shared/types";
+import { shouldSuggestEscalate } from "../rules";
 import { ApiError, isApiErrorCode } from "./errors";
-import { costThb } from "./price";
 import type {
   CauseLink,
-  Classification,
   Complaint,
+  Cost,
   FixProposal,
   ImpactResult,
   ImportJob,
-  ImportSkip,
+  PendingComplaint,
   PipelineStep,
+  PipelineStepId,
   TicketDetail,
   TicketRef,
   TicketStatus,
@@ -18,16 +19,18 @@ import type {
   TonHetApi,
 } from "./types";
 
-// ตัวเรียก API จริง (USE_MOCK=false) ตามสัญญาใน docs/api-draft.md หัวข้อ 3 และ 4
-// แปลงรูปแบบของ API (contract.ts) เป็นรูปแบบที่หน้าเว็บใช้ (types.ts) ที่ไฟล์นี้ที่เดียว สัญญาเปลี่ยนก็แก้ที่นี่
+// ตัวเรียก API จริง (USE_MOCK=false) ตามสัญญา contracts/api.md และชนิดข้อมูล src/shared/types.ts
+// (docs/api-draft.md เลิกใช้แล้ว) แปลงรูปแบบของ API เป็นรูปแบบที่หน้าเว็บใช้ (types.ts) ที่ไฟล์นี้ที่เดียว
 // ห้ามเติมผลเอง: ค่าที่ API ไม่ได้ส่งมาให้ว่างไว้ หน้าเว็บแสดงตามสถานะ
 // API_BASE_URL ไม่ตั้ง = เรียกเซิร์ฟเวอร์ Next.js ตัวเดียวกันที่ localhost
 
 const TIMEOUT_MS = 60_000;
-const RUN_POLL_MS = 1_000; // สัญญาให้ถามความคืบหน้าทุก 1 วินาที
-const RUN_WAIT_MS = 120_000; // วิเคราะห์ใบงานเดียวใหม่ เป้าไม่เกิน 30 วินาที เผื่อไว้ 4 เท่า
+const REANALYZE_TIMEOUT_MS = 120_000; // วิเคราะห์ใบงานใหม่รอผล AI 3 ขั้น ขั้นละไม่เกิน 10 วินาที ถามซ้ำได้ 1 ครั้ง
 const NO_ADDRESS = "ไม่ระบุที่อยู่";
 const SEED_LABEL = "เรื่องตั้งต้นทั้งหมด";
+const STEP_ORDER: PipelineStepId[] = ["classify", "retrieve", "verify", "rootCause", "impact", "generate"];
+/** ลำดับความสำคัญของงานแก้ 1-4 (สเกลเดียวกับระดับ) เป็นคำบนจอ */
+const PRIORITY: Record<S.Urgency, FixProposal["priority"]> = { 1: "ด่วนที่สุด", 2: "ด่วน", 3: "ตามคิว", 4: "ตามคิว" };
 
 function baseUrl(): string {
   const raw = process.env.API_BASE_URL?.trim();
@@ -35,18 +38,17 @@ function baseUrl(): string {
   return `http://localhost:${process.env.PORT || 3000}`;
 }
 
-/** อ่าน { error: { code, message } } ตามสัญญา (รองรับ { code, message } ระดับบนด้วย เช่น /api/ai/health) */
+/** อ่าน { ok: false, code, message } ตามสัญญา */
 function readError(body: unknown): { code?: string; message?: string } {
   if (!body || typeof body !== "object") return {};
-  const outer = (body as { error?: unknown }).error;
-  const e = (outer && typeof outer === "object" ? outer : body) as { code?: unknown; message?: unknown };
+  const e = body as { code?: unknown; message?: unknown };
   return {
     code: typeof e.code === "string" ? e.code : undefined,
     message: typeof e.message === "string" && e.message.trim() ? e.message : undefined,
   };
 }
 
-async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown }): Promise<T> {
+async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown; timeoutMs?: number }): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${baseUrl()}${path}`, {
@@ -54,7 +56,7 @@ async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: un
       headers: init?.body === undefined ? undefined : { "content-type": "application/json" },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(init?.timeoutMs ?? TIMEOUT_MS),
     });
   } catch (e) {
     console.error("[api]", path, e);
@@ -65,14 +67,14 @@ async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: un
   try {
     body = await res.json();
   } catch {
-    // ไม่ใช่ JSON: ใช้ status ตัดสินด้านล่าง
+    // ไม่ใช่ JSON (เช่น route ยังไม่มี) ใช้ status ตัดสินด้านล่าง
   }
 
   if (!res.ok) {
     const { code, message } = readError(body);
     console.error("[api]", path, res.status, code ?? "", message ?? "");
     const known = code && isApiErrorCode(code) ? code : res.status === 404 ? "NOT_FOUND" : "INTERNAL";
-    // แสดง error.message ของ API ตรงๆ ไม่มีข้อความจึงใช้ข้อความสำรองของรหัสนั้น
+    // แสดง message ของ API ตรงๆ ไม่มีข้อความจึงใช้ข้อความสำรองของรหัสนั้น
     throw new ApiError(known, message);
   }
   return body as T;
@@ -89,77 +91,100 @@ async function orNull<T>(p: Promise<T>): Promise<T | null> {
 }
 
 const enc = encodeURIComponent;
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const arr = <T>(v: T[] | null | undefined): T[] => (Array.isArray(v) ? v : []);
 const opt = <T>(v: T | null | undefined): T | undefined => v ?? undefined;
 const time = (iso: string | null | undefined) => {
   const t = iso ? Date.parse(iso) : NaN;
   return Number.isNaN(t) ? 0 : t;
 };
-const joinModels = (models: string[] | null | undefined) => (arr(models).length ? arr(models).join(", ") : null);
+const byReported = (list: S.Complaint[]) => [...list].sort((a, b) => time(a.reportedAt) - time(b.reportedAt));
+
+const getDetail = (id: string) => orNull(call<S.TicketDetailResponse>(`/api/tickets/${enc(id)}`));
 
 // ===== แปลงรูปแบบ API → หน้าเว็บ =====
 
-function ticketStatus(s: W.AnalysisStatus): TicketStatus {
-  return s === "done" ? "analyzed" : s;
+/** ข้อความภาษาคนของรหัส error ของ AI (ทั้ง 3 รหัสใช้ "AI ไม่ตอบ กดลองใหม่") */
+function aiMessage(code: S.AiErrorCode | null | undefined): string | undefined {
+  return code ? new ApiError(code).message : undefined;
 }
 
-function toSummary(t: W.TicketSummary): TicketSummary {
+/** error = AI ไม่ตอบ, rootCause หรือ impact เป็น null = ยังไม่วิเคราะห์ (api.md หัวข้อ 4, 5) */
+function ticketStatus(t: S.Ticket): TicketStatus {
+  if (t.error) return "failed";
+  if (t.rootCause === null || t.impact === null) return "pending";
+  return "analyzed";
+}
+
+/** ใบงานไม่มีที่อยู่ของตัวเอง ใช้ที่อยู่และแขวงของเรื่องแรกที่ระบุไว้ */
+function place(complaints: S.Complaint[]): { address: string; area?: string } {
+  const sorted = byReported(complaints);
+  return { address: sorted.find((c) => c.address)?.address ?? NO_ADDRESS, area: sorted.find((c) => c.area)?.area };
+}
+
+function channelsOf(counts: S.Ticket["channelCounts"] | undefined): TicketSummary["channels"] {
+  const out: TicketSummary["channels"] = {};
+  for (const [k, v] of Object.entries(counts ?? {})) if (v > 0) out[k as S.Channel] = v;
+  return out;
+}
+
+function toImpact(i: S.ImpactResult | null | undefined): ImpactResult | null {
+  if (!i) return null;
+  if (i.kind === "insufficient") return { kind: "insufficient" };
   return {
-    id: t.id,
-    category: t.category,
-    urgency: t.urgency,
-    address: t.address ?? NO_ADDRESS,
-    area: opt(t.area),
-    status: ticketStatus(t.analysisStatus),
-    channels: t.channelCounts ?? {},
-    reporters: t.complaintCount,
-    lastReportedAt: t.lastReportedAt,
-    causeRole: t.rootCause?.asCause ? "cause" : t.rootCause?.asEffect ? "effect" : null,
-    suggestEscalate: t.escalateSuggested,
+    kind: "items",
+    items: arr(i.items).map((x) => ({
+      effect: x.effect,
+      category: x.category,
+      status: x.status,
+      existingTicketId: x.status === "ลามไปแล้ว" ? x.existingTicketId : undefined,
+      within: x.within,
+      likelihood: x.likelihood,
+      reason: x.reason,
+      evidence: arr(x.evidence),
+    })),
   };
 }
 
-function toRef(t: W.TicketSummary): TicketRef {
-  return { id: t.id, category: t.category, urgency: t.urgency, address: t.address ?? NO_ADDRESS };
-}
-
-function toClassification(c: W.Classification | null): Classification | null {
-  if (!c || c.category === null || c.urgency === null) return null;
-  return { isComplaint: c.isComplaint, category: c.category, urgency: c.urgency, reason: c.reason, summaryTh: c.summaryTh };
-}
-
-function toComplaint(c: W.Complaint, mergeReason: string | undefined): Complaint {
-  return {
-    id: c.id,
-    channel: c.channel,
-    text: c.text,
-    reportedAt: c.reportedAt,
-    // ไฟล์ไม่ระบุภาษา ใช้ภาษาที่ AI ตรวจได้
-    lang: opt(c.lang) ?? opt(c.classification?.lang),
-    address: opt(c.address),
-    area: opt(c.area),
-    lat: opt(c.lat),
-    lng: opt(c.lng),
-    imageCaption: opt(c.imageCaption),
-    classification: toClassification(c.classification),
-    mergeReason,
-  };
-}
-
-/** เหตุผลที่รวมแต่ละเรื่องเข้าใบงาน: ใช้คู่ที่ AI ตอบว่าซ้ำกับเรื่องที่แจ้งก่อนหน้า เรื่องแรกของใบงานไม่มีเหตุผล */
-function mergeReasons(complaints: W.Complaint[], decisions: W.MergeDecision[]): Map<string, string> {
+/** เหตุผลที่รวมแต่ละเรื่องเข้าใบงาน: คู่ที่ AI ตอบว่าซ้ำกับเรื่องที่แจ้งก่อนหน้า เรื่องแรกของใบงานไม่มีเหตุผล */
+function mergeReasons(complaints: S.Complaint[], decisions: S.MergeDecision[]): Map<string, string> {
   const out = new Map<string, string>();
   const earlier = new Set<string>();
-  for (const c of [...complaints].sort((a, b) => time(a.reportedAt) - time(b.reportedAt))) {
-    const d = decisions.find((m) => m.same && m.complaintIds.includes(c.id) && m.complaintIds.some((x) => x !== c.id && earlier.has(x)));
+  for (const c of byReported(complaints)) {
+    const d = decisions.find((m) => m.sameProblem && m.pair.includes(c.id) && m.pair.some((x) => x !== c.id && earlier.has(x)));
     if (d) out.set(c.id, d.reason);
     earlier.add(c.id);
   }
   return out;
 }
 
-function toLink(l: W.RootCauseLink): CauseLink {
+function toComplaint(c: S.Complaint, mergeReason: string | undefined): Complaint {
+  const k = c.classification;
+  return {
+    id: c.id,
+    channel: c.channel,
+    text: c.text,
+    reportedAt: c.reportedAt,
+    // ไฟล์ไม่ระบุภาษา ใช้ภาษาที่ AI ตรวจได้ (api.md หัวข้อ 3)
+    lang: opt(c.lang) ?? opt(k?.detectedLang),
+    address: opt(c.address),
+    area: opt(c.area),
+    lat: opt(c.lat),
+    lng: opt(c.lng),
+    imageCaption: opt(c.imageCaption),
+    classification: k ? { isComplaint: k.isComplaint, category: k.category, urgency: k.urgency, reason: k.reason, summaryTh: k.summaryTh } : null,
+    mergeReason,
+  };
+}
+
+/** จำนวนหลักฐานที่ผ่าน/ถูกตัด อยู่ใน StepLog ของขั้น rootCause ของใบงานต้นเหตุ (api.md หัวข้อ 4) */
+function evidenceCheck(l: S.RootCauseLink, steps: S.StepLog[]): CauseLink["evidenceCheck"] {
+  const logs = steps.filter((s) => s.step === "rootCause" && s.ticketId === l.causeTicketId && !s.error && s.evidencePassed !== undefined);
+  const hit = [...logs].reverse().find((s) => s.evidencePassed === l.evidence.length) ?? logs.at(-1);
+  // หลักฐานในความเชื่อมโยงผ่านการเช็กแล้วทุกตัว ถ้าไม่มีบันทึกของขั้นนี้ (เช่น ผลของปุ่มยืนยัน) จำนวนที่ถูกตัดไม่ทราบ ใช้ 0
+  return { kept: hit?.evidencePassed ?? arr(l.evidence).length, dropped: hit?.evidenceDropped ?? 0 };
+}
+
+function toLink(l: S.RootCauseLink, steps: S.StepLog[]): CauseLink {
   return {
     id: l.id,
     causeTicketId: l.causeTicketId,
@@ -168,262 +193,233 @@ function toLink(l: W.RootCauseLink): CauseLink {
     evidence: arr(l.evidence),
     confidence: l.confidence,
     fix: l.fix ? { work: l.fix.task, team: l.fix.team } : null,
-    review: { status: l.review.status, at: opt(l.review.at) },
-    evidenceCheck: { kept: l.evidenceCheck?.passed ?? 0, dropped: l.evidenceCheck?.dropped ?? 0 },
+    review: { status: l.review, at: opt(l.reviewedAt) },
+    evidenceCheck: evidenceCheck(l, steps),
   };
 }
 
-/** ยังไม่เสร็จหรือล้มเหลว = null หน้าเว็บแสดง "ยังประเมินไม่เสร็จ" พร้อม error */
-function toImpact(i: W.Impact | null | undefined): ImpactResult | null {
-  if (!i || i.status !== "done") return null;
-  if (i.insufficientData) return { kind: "insufficient" };
+/** ใบงานที่เป็นผลไม่มีงานแก้ของตัวเอง ใช้งานแก้ของใบงานต้นเหตุที่อ้างความเชื่อมโยงเดียวกัน */
+function toFix(d: S.TicketDetailResponse): FixProposal | null {
+  const mine = new Set(arr(d.links).map((l) => l.id));
+  const fp =
+    d.ticket.fixProposal ??
+    arr(d.relatedTickets)
+      .map((t) => t.fixProposal)
+      .find((f) => f && arr(f.linkIds).some((id) => mine.has(id))) ??
+    null;
+  if (!fp) return null;
   return {
-    kind: "items",
-    items: arr(i.items).map((x) => ({
-      effect: x.effect,
-      category: x.category,
-      status: x.status,
-      existingTicketId: opt(x.existingTicketId),
-      within: x.within,
-      likelihood: x.likelihood,
-      reason: x.reason,
-      evidence: arr(x.evidence),
-      aiPredicted: x.aiPredicted,
-    })),
+    work: fp.task,
+    team: fp.team,
+    reason: fp.reason,
+    priority: PRIORITY[fp.priority] ?? "ตามคิว",
+    linkId: arr(fp.linkIds).find((id) => mine.has(id)),
+    readyToDispatch: fp.readyToDispatch,
   };
 }
 
-const PRIORITY: Record<W.Level, FixProposal["priority"]> = { สูง: "ด่วนที่สุด", กลาง: "ด่วน", ต่ำ: "ตามคิว" };
-
-/** งานแก้อยู่บนความเชื่อมโยง ใช้ของความเชื่อมโยงที่ใบงานนี้เป็นต้นเหตุก่อน */
-function toFix(ticketId: string, links: W.RootCauseLink[]): FixProposal | null {
-  const link = links.find((l) => l.fix && l.causeTicketId === ticketId) ?? links.find((l) => l.fix);
-  if (!link?.fix) return null;
-  return { work: link.fix.task, team: link.fix.team, reason: link.fix.reason, priority: PRIORITY[link.fix.priority], linkId: link.id };
-}
-
-/** ขั้นเดียวกันมีได้หลายรายการ (ลองใหม่, จัดหมวดทีละเรื่อง) แผงแสดงรายการล่าสุดของแต่ละขั้น */
-function latestSteps(steps: W.StepLog[]): W.StepLog[] {
-  const byStep = new Map<W.StepId, W.StepLog>();
-  for (const s of steps) {
-    const prev = byStep.get(s.step);
-    if (!prev || time(s.startedAt) >= time(prev.startedAt)) byStep.set(s.step, s);
-  }
-  return [...byStep.values()];
-}
-
-function toStep(s: W.StepLog): PipelineStep {
+function toStep(s: S.StepLog): PipelineStep {
   return {
     step: s.step,
-    status: s.status === "ok" ? "done" : s.status,
+    status: s.error ? "failed" : "done",
     ms: opt(s.ms),
     inputTokens: opt(s.inputTokens),
     outputTokens: opt(s.outputTokens),
-    summary: (s.status === "failed" ? s.error?.message : undefined) ?? (s.summary || undefined),
+    summary: s.resultTh || undefined,
   };
 }
 
-/** ค่า AI นับทุกการเรียก รวมครั้งที่ล้มแล้วลองใหม่ */
-function usageOf(steps: W.StepLog[]) {
-  let input = 0;
-  let output = 0;
-  for (const s of steps) {
-    input += s.inputTokens ?? 0;
-    output += s.outputTokens ?? 0;
-  }
-  return { inputTokens: input, outputTokens: output, thb: costThb(input, output) };
+/** ขั้นเดียวกันมีได้หลายรายการ (จัดหมวดทีละเรื่อง, ลองใหม่) แผงแสดงรายการล่าสุด ขั้นที่ไม่มีบันทึกในใบงานที่วิเคราะห์ครบ = ข้าม */
+function toPipeline(steps: S.StepLog[], status: TicketStatus): PipelineStep[] {
+  const latest = new Map<PipelineStepId, S.StepLog>();
+  for (const s of steps) latest.set(s.step, s); // server เรียงตามขั้น แล้วตามลำดับที่บันทึก
+  return STEP_ORDER.flatMap((id): PipelineStep[] => {
+    const s = latest.get(id);
+    if (s) return [toStep(s)];
+    return status === "analyzed" ? [{ step: id, status: "skipped" }] : [];
+  });
 }
 
-function toDetail(d: W.TicketDetail, all: W.TicketSummary[]): TicketDetail {
-  const steps = arr(d.steps);
-  const latest = latestSteps(steps);
-  const links = arr(d.links);
+/** ค่า AI ของใบงานนี้จาก token จริง ราคาไม่ได้ตั้ง = null (ห้ามเดาราคา) */
+function toCost(c: S.CostSummary | undefined): Cost {
+  const input = c?.inputTokens ?? 0;
+  const output = c?.outputTokens ?? 0;
+  const pin = c?.priceInputPerMTok ?? null;
+  const pout = c?.priceOutputPerMTok ?? null;
+  return { inputTokens: input, outputTokens: output, thb: pin === null || pout === null ? null : (input * pin + output * pout) / 1_000_000 };
+}
+
+function toRef(t: S.Ticket, detail: S.TicketDetailResponse | null | undefined): TicketRef {
+  return {
+    id: t.id,
+    category: t.category,
+    urgency: t.urgency,
+    address: detail ? place(arr(detail.complaints)).address : NO_ADDRESS,
+    location: opt(t.location),
+  };
+}
+
+function toDetail(d: S.TicketDetailResponse, relatedDetails: Map<string, S.TicketDetailResponse | null>): TicketDetail {
+  const t = d.ticket;
   const complaints = arr(d.complaints);
-  const reasons = mergeReasons(complaints, arr(d.mergeReasons));
-
-  // ใบงานอื่นที่หน้านี้อ้างถึง เอาหมวด ระดับ ที่อยู่ จากรายการใบงาน
-  const want = new Set<string>();
-  for (const l of links) [l.causeTicketId, ...arr(l.effectTicketIds)].forEach((x) => want.add(x));
-  for (const i of arr(d.impact?.items)) if (i.existingTicketId) want.add(i.existingTicketId);
-  want.delete(d.id);
-  const byId = new Map(all.map((t) => [t.id, t]));
-  const related: Record<string, TicketRef> = {};
-  for (const rid of want) {
-    const t = byId.get(rid);
-    if (t) related[rid] = toRef(t);
-  }
-
-  const models = [...new Set(latest.map((s) => s.model).filter((m): m is string => !!m))];
-  const ends = latest.map((s) => time(s.startedAt) + (s.ms ?? 0)).filter((t) => t > 0);
-  const failedStep = latest.find((s) => s.status === "failed");
-
+  const steps = arr(d.steps);
+  const status = ticketStatus(t);
+  const reasons = mergeReasons(complaints, arr(t.mergeDecisions));
   return {
     ticket: {
-      id: d.id,
-      category: d.category,
-      urgency: d.urgency,
-      address: d.address ?? NO_ADDRESS,
-      area: opt(d.area),
-      status: ticketStatus(d.analysisStatus),
+      id: t.id,
+      category: t.category,
+      urgency: t.urgency,
+      ...place(complaints),
+      status,
       complaints: complaints.map((c) => toComplaint(c, reasons.get(c.id))),
-      analyzedAt: ends.length ? new Date(Math.max(...ends)).toISOString() : undefined,
-      model: models.length ? models.join(", ") : undefined,
+      analyzedAt: opt(d.meta?.analyzedAt),
+      model: opt(d.meta?.model),
+      location: opt(t.location),
     },
-    links: links.map(toLink),
-    causeInsufficient: arr(d.rootCauseChecks).some((c) => c.outcome === "insufficient"),
-    impact: toImpact(d.impact),
-    fix: toFix(d.id, links),
-    pipeline: latest.map(toStep),
-    cost: usageOf(steps),
-    related,
-    error: (d.impact?.status === "failed" ? opt(d.impact.error?.message) : undefined) ?? failedStep?.error?.message,
+    links: arr(d.links).map((l) => toLink(l, steps)),
+    causeInsufficient: t.rootCause?.kind === "insufficient",
+    impact: toImpact(t.impact),
+    fix: toFix(d),
+    pipeline: toPipeline(steps, status),
+    cost: toCost(d.cost),
+    related: Object.fromEntries(arr(d.relatedTickets).map((r) => [r.id, toRef(r, relatedDetails.get(r.id))])),
+    error: aiMessage(t.error),
   };
 }
 
-function toSkip(s: W.ImportSkipped): ImportSkip {
-  return { index: s.index, id: opt(s.id), missing: arr(s.missing), message: s.message || undefined };
-}
-
-function runError(run: W.Run): ApiError {
-  const e = [...arr(run.steps)].reverse().find((s) => s.status === "failed")?.error;
-  return new ApiError(e && isApiErrorCode(e.code) ? e.code : "INTERNAL", e?.message);
-}
-
-/** fileName และ skipped ไม่อยู่ใน run หน้าเว็บเก็บไว้จากตอนเริ่มนำเข้า */
-function toJob(run: W.Run, fileName = "", skipped: ImportSkip[] = []): ImportJob {
-  const p = run.progress;
+function toSummary(t: S.Ticket, d: S.TicketDetailResponse): TicketSummary {
+  const complaints = arr(d.complaints);
+  const links = arr(d.links);
+  const asCause = links.find((l) => l.causeTicketId === t.id);
+  const asEffect = links.find((l) => l.effectTicketIds.includes(t.id));
   return {
-    id: run.runId,
-    fileName,
-    progress: { total: p?.total ?? 0, done: p?.done ?? 0, failed: p?.failed ?? 0, step: opt(p?.currentStep) },
-    items: [],
-    skipped,
-    done: run.status !== "running",
-    error: run.status === "failed" ? runError(run).message : undefined,
-    startedAt: run.startedAt,
-    finishedAt: opt(run.finishedAt),
+    id: t.id,
+    category: t.category,
+    urgency: t.urgency,
+    ...place(complaints),
+    status: ticketStatus(t),
+    channels: channelsOf(t.channelCounts),
+    reporters: arr(t.complaintIds).length,
+    lastReportedAt: byReported(complaints).at(-1)?.reportedAt ?? "",
+    causeRole: asCause ? "cause" : asEffect ? "effect" : null,
+    causeLine: (asCause ?? asEffect)?.cause,
+    // กติกาเดียวกับหน้าใบงาน: ใบงานระดับ 1 ไม่ขึ้นป้าย
+    suggestEscalate: shouldSuggestEscalate(t.urgency, toImpact(t.impact)),
   };
 }
 
-const getRun = (runId: string) => orNull(call<W.Run>(`/api/runs/${enc(runId)}`));
-
-/** รอ run จบ (ใช้กับปุ่มวิเคราะห์ใบงานเดียวใหม่ ซึ่งรอผลก่อนโหลดหน้าใหม่) */
-async function waitForRun(runId: string): Promise<void> {
-  const deadline = Date.now() + RUN_WAIT_MS;
-  while (Date.now() < deadline) {
-    await sleep(RUN_POLL_MS);
-    const run = await getRun(runId);
-    // ไม่พบ run แล้ว (เช่น เซิร์ฟเวอร์รีสตาร์ต): ให้หน้าเว็บโหลดสถานะล่าสุดของใบงานเอง
-    if (!run) return;
-    if (run.status === "running") continue;
-    if (run.status === "failed") throw runError(run);
-    return;
-  }
-  // เกินเวลา: ไม่ถือว่าล้ม หน้าเว็บโหลดใหม่แล้วจะเห็นสถานะ "กำลังวิเคราะห์"
+function toPending(c: S.Complaint): PendingComplaint {
+  return { id: c.id, channel: c.channel, text: c.text, reportedAt: c.reportedAt, status: c.error ? "failed" : "pending", error: aiMessage(c.error) };
 }
 
-/** โทเคนของการวิเคราะห์ 30 เรื่องตั้งต้น ใช้คิดค่า AI ต่อเรื่องบนหน้าแรก ยังไม่เคยวิเคราะห์ = null */
-async function seedUsage(): Promise<W.EvalResponse["usage"] | null> {
-  try {
-    return (await call<W.EvalResponse>("/api/eval")).usage ?? null;
-  } catch {
-    // ตัวเลขนี้ไม่ใช่ส่วนหลักของหน้า ถ้าอ่านไม่ได้แสดง "–" (call บันทึก error ไว้แล้ว)
-    return null;
-  }
+function toJob(p: S.ImportProgressResponse, fileName = ""): ImportJob {
+  return {
+    id: p.jobId,
+    fileName,
+    // processed รวมเรื่องที่ AI ไม่ตอบ (failed) ด้วย
+    progress: { total: p.total, done: Math.max(0, p.processed - p.failed), failed: p.failed },
+    items: [],
+    skipped: [],
+    done: p.state === "done",
+    startedAt: p.startedAt,
+    finishedAt: opt(p.finishedAt),
+  };
 }
 
 export const httpApi: TonHetApi = {
   mode: "live",
 
   async getOverview() {
-    const [r, usage] = await Promise.all([call<W.TicketListResponse>("/api/tickets"), seedUsage()]);
+    const r = await call<S.TicketsResponse>("/api/tickets");
     const tickets = arr(r.tickets);
-    const counts = r.counts;
-    const perTokens = usage && usage.complaints > 0 ? Math.round((usage.inputTokens + usage.outputTokens) / usage.complaints) : null;
+    // รายการใบงานไม่มีข้อความเรื่องและความเชื่อมโยง จึงอ่านข้อมูลของแต่ละใบเพื่อเอาที่อยู่ เวลาที่แจ้งล่าสุด และบทบาทต้นเหตุ
+    const details = await Promise.all(tickets.map((t) => getDetail(t.id)));
+    // ใบงานที่หายไประหว่างอ่าน (ถูกรวมกับใบอื่นระหว่างวิเคราะห์) ไม่แสดง
+    const summaries = tickets.flatMap((t, i) => (details[i] ? [toSummary(t, details[i])] : []));
+
+    const pending = arr(r.pending);
+    const inTickets = tickets.reduce((n, t) => n + arr(t.complaintIds).length, 0);
+    const total = r.cost?.complaintCount ?? inTickets + pending.length;
+    const linkIds = new Set(tickets.flatMap((t) => (t.rootCause?.kind === "links" ? arr(t.rootCause.linkIds) : [])));
+    const tokens = (r.cost?.inputTokens ?? 0) + (r.cost?.outputTokens ?? 0);
     return {
       stats: {
-        complaints: counts.complaints,
-        nonComplaints: counts.notComplaint,
-        tickets: counts.tickets,
+        complaints: total,
+        // เรื่องที่จัดหมวดแล้วแต่ไม่ได้อยู่ในใบงาน = AI ตัดสินว่าไม่ใช่เรื่องร้องเรียน
+        nonComplaints: Math.max(0, total - inTickets - pending.length),
+        tickets: tickets.length,
         critical: tickets.filter((t) => t.urgency === 1).length,
-        // ทุกความเชื่อมโยงมีใบงานต้นเหตุ 1 ใบ
-        links: tickets.reduce((n, t) => n + (t.rootCause?.asCause ?? 0), 0),
-        pending: counts.pending + counts.failed,
-        costPerComplaint: perTokens === null ? null : { tokens: perTokens, thb: usage?.costPerComplaint ?? null },
+        links: linkIds.size,
+        pending: pending.length,
+        costPerComplaint: r.cost && total > 0 ? { tokens: Math.round(tokens / total), thb: r.cost.costPerComplaint } : null,
       },
-      tickets: tickets.map(toSummary),
-      analyzedAt: r.analyzedAt ?? null,
-      model: joinModels(r.models),
+      tickets: summaries,
+      pendingComplaints: pending.map(toPending),
+      analyzedAt: r.meta?.analyzedAt ?? null,
+      model: r.meta?.model ?? null,
     };
   },
 
   async getTicket(id) {
-    const [d, list] = await Promise.all([
-      orNull(call<W.TicketDetail>(`/api/tickets/${enc(id)}`)),
-      call<W.TicketListResponse>("/api/tickets"),
-    ]);
-    return d ? toDetail(d, arr(list.tickets)) : null;
+    const d = await getDetail(id);
+    if (!d) return null;
+    // ใบงานที่โยงกันไม่มีที่อยู่ในตัว อ่านข้อมูลของใบนั้นเพิ่ม
+    const related = await Promise.all(arr(d.relatedTickets).map(async (r) => [r.id, await getDetail(r.id)] as const));
+    return toDetail(d, new Map(related));
   },
 
   async listImportSources() {
-    const r = await call<W.ImportFilesResponse>("/api/import-files");
-    return arr(r.files).map((f) => ({ id: f.name, fileName: f.name, count: f.count ?? null }));
+    const r = await call<S.ImportFilesResponse>("/api/import/files");
+    return arr(r.files).map((name) => ({ id: name, fileName: name }));
   },
 
   async startImport(req) {
-    const body: W.ImportRequest = "sourceId" in req ? { file: req.sourceId } : { content: req.content };
+    const body: S.ImportRequest =
+      "sourceId" in req ? { source: "file", file: req.sourceId } : { source: "upload", fileName: req.fileName, content: req.content };
     const fileName = "sourceId" in req ? req.sourceId : req.fileName;
-    const r = await call<W.ImportResponse>("/api/import", { method: "POST", body });
-    const skipped: ImportSkip[] = [
-      ...arr(r.skipped).map(toSkip),
-      ...arr(r.alreadyImported).map((cid) => ({
-        index: -1,
-        id: cid,
-        missing: [],
-        message: `เรื่อง ${cid} นำเข้าไว้แล้ว จึงไม่นำเข้าซ้ำ`,
-      })),
-    ];
+    const r = await call<S.ImportStartResponse>("/api/import", { method: "POST", body });
     const now = new Date().toISOString();
+    const nothing = r.accepted === 0;
     return {
-      id: r.runId,
+      id: r.jobId,
       fileName,
       progress: { total: r.accepted, done: 0, failed: 0 },
       items: [],
-      skipped,
-      done: r.runId === null,
+      skipped: arr(r.skipped).map((s) => ({ index: s.index, id: opt(s.id), missing: arr(s.missingFields), message: s.reason || undefined })),
+      done: nothing,
       startedAt: now,
-      finishedAt: r.runId === null ? now : undefined,
+      finishedAt: nothing ? now : undefined,
     };
   },
 
   async getImportJob(jobId) {
-    const run = await getRun(jobId);
-    return run ? toJob(run) : null;
+    const p = await orNull(call<S.ImportProgressResponse>(`/api/import/${enc(jobId)}`));
+    return p ? toJob(p) : null;
   },
 
   async reviewLink(linkId, decision) {
-    const body: W.ReviewRequest = { decision: decision === "confirmed" ? "confirm" : "reject" };
-    return toLink(await call<W.RootCauseLink>(`/api/links/${enc(linkId)}/review`, { method: "POST", body }));
+    const body: S.LinkReviewRequest = { decision };
+    const r = await call<S.LinkReviewResponse>(`/api/links/${enc(linkId)}/review`, { method: "POST", body });
+    return toLink(r.link, []);
   },
 
   async reanalyzeTicket(id) {
-    const { runId } = await call<W.RunStarted>(`/api/tickets/${enc(id)}/retry`, { method: "POST", body: {} });
-    await waitForRun(runId);
+    // server รอผล AI แล้วตอบทีเดียว (ไม่สร้าง job) AI ไม่ตอบ = 503 พร้อมข้อความ
+    await call<S.TicketReanalyzeResponse>(`/api/tickets/${enc(id)}/reanalyze`, { method: "POST", timeoutMs: REANALYZE_TIMEOUT_MS });
   },
 
   async resetDemo() {
-    await call<W.ResetResponse>("/api/reset", { method: "POST", body: {} });
+    await call<S.DemoResetResponse>("/api/demo/reset", { method: "POST" });
   },
 
   async reanalyzeAll() {
-    const body: W.ReanalyzeRequest = { confirm: true };
-    const { runId } = await call<W.RunStarted>("/api/reanalyze", { method: "POST", body });
-    const run = await getRun(runId);
-    if (run) return toJob(run, SEED_LABEL);
+    const body: S.ReanalyzeAllRequest = { confirm: true };
+    const r = await call<S.ReanalyzeAllResponse>("/api/demo/reanalyze-all", { method: "POST", body });
     return {
-      id: runId,
+      id: r.jobId,
       fileName: SEED_LABEL,
-      progress: { total: 0, done: 0, failed: 0 },
+      progress: { total: r.total, done: 0, failed: 0 },
       items: [],
       skipped: [],
       done: false,
@@ -432,14 +428,15 @@ export const httpApi: TonHetApi = {
   },
 
   async getEval() {
-    const r = await call<W.EvalResponse>("/api/eval");
+    const r = await call<S.EvalResponse>("/api/eval");
     return {
-      duplicateGroups: { matched: r.duplicates.matched, total: r.duplicates.total },
-      tickets: { system: r.tickets.system, reference: r.tickets.expected },
-      links: { matched: r.rootCause.matched, total: r.rootCause.total, extra: r.rootCause.extra },
-      counted: r.usage.complaints,
-      runAt: r.analyzedAt ?? null,
-      model: joinModels(r.models),
+      duplicateGroups: { matched: r.duplicateGroups.matched, total: r.duplicateGroups.target },
+      tickets: { system: r.tickets.actual, reference: r.tickets.target },
+      links: { matched: r.rootCause.matched, total: r.rootCause.target, extra: r.rootCause.extra },
+      // API ไม่ได้ส่งจำนวนเรื่องที่นับ
+      counted: null,
+      runAt: r.meta?.analyzedAt ?? null,
+      model: r.meta?.model ?? null,
     };
   },
 };

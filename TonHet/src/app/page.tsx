@@ -110,7 +110,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
         />
       </StatBand>
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <Card aria-labelledby="tickets-title">
           <CardHeader
             title={

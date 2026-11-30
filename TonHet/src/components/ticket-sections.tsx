@@ -265,6 +265,9 @@ export function FixSection({ d }: { d: TicketDetail }) {
   const link = fix?.linkId ? d.links.find((l) => l.id === fix.linkId) : undefined;
   const isCause = link?.causeTicketId === d.ticket.id;
   const covered = link ? 1 + link.effectTicketIds.length : 1;
+  // "พร้อมส่งทีม" เฉพาะเมื่อยืนยันต้นเหตุครบทุกรายการ (readyToDispatch) ยืนยันแล้วบางรายการยังถือว่ารอ
+  const ready = fix?.readyToDispatch ?? link?.review.status === "confirmed";
+  const dispatch = ready ? "confirmed" : link?.review.status === "rejected" ? "rejected" : "pending";
 
   return (
     <Card id="fix" aria-labelledby="fix-title" className="scroll-mt-6">
@@ -312,21 +315,21 @@ export function FixSection({ d }: { d: TicketDetail }) {
               <p
                 className={cn(
                   "pop flex items-center gap-2 self-start rounded-md px-3 py-2 text-lg font-medium",
-                  link.review.status === "confirmed"
+                  dispatch === "confirmed"
                     ? "bg-success-solid text-white"
-                    : link.review.status === "rejected"
+                    : dispatch === "rejected"
                       ? "bg-danger-tint text-u1"
                       : "bg-warning-tint text-u2",
                 )}
-                key={link.review.status}
+                key={dispatch}
               >
-                {link.review.status === "confirmed" && (
+                {dispatch === "confirmed" && (
                   <>
                     <Icon name="circleCheck" />
                     พร้อมส่งทีม
                   </>
                 )}
-                {link.review.status === "pending" && (
+                {dispatch === "pending" && (
                   <>
                     <Icon name="hourglass" />
                     <a href="#cause" className="underline underline-offset-4">
@@ -335,7 +338,7 @@ export function FixSection({ d }: { d: TicketDetail }) {
                     ก่อนส่งทีม
                   </>
                 )}
-                {link.review.status === "rejected" && (
+                {dispatch === "rejected" && (
                   <>
                     <Icon name="circleX" />
                     ต้นเหตุถูกปฏิเสธ ทบทวนงานแก้ก่อนส่งทีม

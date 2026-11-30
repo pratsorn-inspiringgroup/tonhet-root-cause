@@ -6,10 +6,26 @@ import { spawn, spawnSync, type ChildProcess, type StdioOptions } from "node:chi
 import { createServer } from "node:net";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+// พอร์ตเลือกตามลำดับ: --port 3030 / --port=3030 / -p 3030 > env PORT > 3000
+function readPortArg(): string | undefined {
+  // "bun run tunnel -- --port 3030" อาจส่ง "--" ตามมาด้วย จึงตัดทิ้งก่อน
+  const args = process.argv.slice(2).filter((a) => a !== "--");
+  try {
+    const { values } = parseArgs({ args, options: { port: { type: "string", short: "p" } }, strict: true });
+    return values.port;
+  } catch (err) {
+    console.error(`[tunnel] ${(err as Error).message}`);
+    console.error("[tunnel] ใช้แบบนี้: bun run tunnel -- --port 3030");
+    process.exit(1);
+  }
+}
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const NEXT_BIN = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PORT = Number(process.env.PORT ?? 3000);
+const PORT_INPUT = readPortArg() ?? process.env.PORT ?? "3000";
+const PORT = /^\d+$/.test(PORT_INPUT) ? Number(PORT_INPUT) : NaN;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const IS_WIN = process.platform === "win32";
 const TUNNEL_URL = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
@@ -238,12 +254,12 @@ process.on("exit", () => {
 
 async function main() {
   if (!Number.isInteger(PORT) || PORT <= 0 || PORT > 65535) {
-    fail(`PORT ไม่ถูกต้อง: ${process.env.PORT}`);
+    fail(`พอร์ตไม่ถูกต้อง: ${PORT_INPUT} (ต้องเป็นตัวเลข 1-65535)`);
     process.exit(1);
   }
   if (!(await portIsFree())) {
     fail(`พอร์ต ${PORT} ถูกใช้อยู่ ปิดโปรแกรมที่ใช้พอร์ตนี้ (เช่น npm run dev) หรือเลือกพอร์ตอื่น`);
-    fail(IS_WIN ? `  $env:PORT=3001; bun run tunnel` : `  PORT=3001 bun run tunnel`);
+    fail(`  bun run tunnel -- --port ${PORT === 3030 ? 3031 : 3030}`);
     process.exit(1);
   }
   info(`เริ่ม tunnel ไปที่ ${ORIGIN}  ${dim("(r = build ใหม่, q = ออก)")}`);

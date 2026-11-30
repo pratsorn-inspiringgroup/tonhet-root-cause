@@ -1,4 +1,7 @@
 import "server-only";
+import type { AiErrorCode } from "@/shared/types";
+
+export type { AiErrorCode };
 
 // ตัวเรียก AI กลางของทั้งระบบ (Claude ผ่าน Anthropic Messages API)
 // - อ่าน AI_KEY, AI_URL, AI_MODEL, AI_FAST_MODEL จาก env (ตาม intent)
@@ -7,12 +10,14 @@ import "server-only";
 // - ถามซ้ำ 1 ครั้งเฉพาะเมื่อผลไม่ผ่านการตรวจ (ไม่ถามซ้ำเมื่อ timeout)
 // - ล้มเหลวแล้วโยน AiError ที่มี code ห้ามคืนค่าสำรอง
 
+const DEFAULT_MODEL = "claude-opus-5-5";
+
 /**
- * โมเดลที่ใช้: AI_MODEL เป็นโมเดลหลัก (บังคับ)
- * AI_FAST_MODEL สำหรับขั้น classify และข้อความสั้น (ไม่บังคับ ถ้าไม่ตั้งใช้ AI_MODEL)
+ * โมเดลที่ใช้ (TASKS B1.1): AI_MODEL ถ้าไม่ตั้งใช้ claude-opus-5-5
+ * AI_FAST_MODEL สำหรับขั้น classify และข้อความสั้น ถ้าไม่ตั้งใช้ค่าของ AI_MODEL
  */
-export function resolveModel(fast = false): string | null {
-  const main = process.env.AI_MODEL?.trim() || null;
+export function resolveModel(fast = false): string {
+  const main = process.env.AI_MODEL?.trim() || DEFAULT_MODEL;
   if (!fast) return main;
   return process.env.AI_FAST_MODEL?.trim() || main;
 }
@@ -27,14 +32,10 @@ function messagesUrl(raw: string | undefined): string {
 const API_VERSION = "2026-10-21";
 const DEFAULT_TIMEOUT_MS = 10_000;
 
-export type AiErrorCode = "AI_TIMEOUT" | "AI_BAD_OUTPUT" | "AI_UNAVAILABLE";
 export type AiEffort = "low" | "medium" | "high";
 
-const HUMAN_MESSAGE: Record<AiErrorCode, string> = {
-  AI_TIMEOUT: "AI ไม่ตอบ กดลองใหม่",
-  AI_BAD_OUTPUT: "AI ตอบไม่ถูกรูปแบบ กดลองใหม่",
-  AI_UNAVAILABLE: "AI ไม่ตอบ กดลองใหม่",
-};
+/** ข้อความเดียวกันทั้ง 3 code ตาม FR8.3 (api.md หัวข้อ 1) */
+export const AI_ERROR_MESSAGE = "AI ไม่ตอบ กดลองใหม่";
 
 export interface AiUsage {
   model: string;
@@ -51,7 +52,7 @@ export class AiError extends Error {
     /** รายละเอียดสำหรับ log ฝั่ง server เท่านั้น ห้ามส่งให้ผู้ใช้ */
     public readonly detail?: string,
   ) {
-    super(HUMAN_MESSAGE[code]);
+    super(AI_ERROR_MESSAGE);
     this.name = "AiError";
   }
 }
@@ -97,14 +98,13 @@ export async function callAi<T>(opts: CallAiOptions<T>): Promise<CallAiResult<T>
   const url = messagesUrl(process.env.AI_URL);
   const model = resolveModel(opts.fast);
 
-  const usage: AiUsage = { model: model ?? "", inputTokens: null, outputTokens: null, ms: 0, attempts: 0 };
+  const usage: AiUsage = { model, inputTokens: null, outputTokens: null, ms: 0, attempts: 0 };
   const fail = (code: AiErrorCode, detail?: string) => {
     usage.ms = Date.now() - started;
     return new AiError(code, { ...usage }, detail);
   };
 
   if (!key) throw fail("AI_UNAVAILABLE", "ยังไม่ได้ตั้ง AI_KEY ใน .env");
-  if (!model) throw fail("AI_UNAVAILABLE", "ยังไม่ได้ตั้ง AI_MODEL ใน .env");
 
   const messages: Message[] = [
     {

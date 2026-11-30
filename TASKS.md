@@ -22,15 +22,15 @@
 
 ### บุ้ค
 
-- [ ] **B1.1 แก้ `src/server/ai.ts` ให้อ่านโมเดลจาก env:** อ่าน `AI_MODEL` (ถ้าไม่ตั้งใช้ `claude-opus-5-5`) และ `AI_FAST_MODEL` (ถ้าไม่ตั้งใช้ค่าของ `AI_MODEL`) ตอนเรียก ไม่ฝังชื่อ `claude-sonnet-5-5` / `claude-haiku-5-5` ไว้ในโค้ดอีก (Constraints โมเดล AI, FR8.1)
-- [ ] **B1.2 แก้ข้อความ error ใน `src/server/ai.ts` ให้ตรง FR8.3:** `AI_BAD_OUTPUT` ต้องเป็น "AI ไม่ตอบ กดลองใหม่" เหมือน `AI_TIMEOUT` และ `AI_UNAVAILABLE` และใช้ `AiErrorCode` จาก `@/shared/types` แทนการประกาศซ้ำ (FR8.3, NFR2)
-- [ ] **B1.3 เพิ่มค่าใน `TonHet/.env.example`:** `AI_MODEL=claude-opus-5-5`, `AI_FAST_MODEL=`, `AI_PRICE_INPUT_PER_MTOK=`, `AI_PRICE_OUTPUT_PER_MTOK=`, `NEXT_PUBLIC_USE_MOCK=false` ห้ามใส่ค่า key จริง (FR7.2, NFR4)
-- [ ] **B1.4 ที่เก็บผลวิเคราะห์ (`AnalysisStore`) เป็นไฟล์ JSON ฝั่ง server:** อ่านและเขียนแบบทั้งไฟล์ (เขียนไฟล์ชั่วคราวแล้ว rename) เก็บ `analyzedAt` และ `model` และเก็บสำเนาผลชุดตั้งต้นแยกไว้ให้ปุ่มรีเซ็ต เสนอให้อ่าน path ของ `data/` จาก env (เช่น `TONHET_DATA_DIR` ค่าเริ่มต้น `../data`) เพราะแอปอยู่ใน `TonHet/` แต่ข้อมูลอยู่ที่ราก ให้เต๋าตัดสินชื่อ env และที่วางไฟล์ที่เก็บผล (FR8.1, Open Questions ใน requirements)
-- [ ] **B1.5 `GET /api/import/files`** ตาม api.md (FR1.1)
-- [ ] **B1.6 `POST /api/import`:** ตรวจไฟล์ทั้งไฟล์ (`IMPORT_NOT_JSON` พร้อมบรรทัดที่ผิด, `IMPORT_NOT_ARRAY`), ข้ามเรื่องที่ขาดฟิลด์บังคับพร้อม `skipped`, คัดลอกเฉพาะฟิลด์ที่อนุญาต, รับชื่อไฟล์ที่ไม่มี `/` `\` `..` เท่านั้น, จำกัดเนื้อไฟล์อัปโหลด 1 MB, ตั้ง `isBaseline` ตามกติกาชุดตั้งต้นใน api.md แล้วเริ่มงานเบื้องหลัง (FR1.1-FR1.4, FR6.2, NFR4)
-- [ ] **B1.7 `GET /api/import/{jobId}` และตัวรันงาน:** วิเคราะห์พร้อมกันไม่เกิน 4 เรื่อง นับ `processed` และ `failed` ทีละเรื่อง ตอบ `IMPORT_BUSY` เมื่อมีงานค้าง (FR1.5)
-- [ ] **B1.8 ขั้นจัดหมวด (`classify`):** prompt + JSON schema ของ `Classification` ใช้ `AI_FAST_MODEL` คืน `isComplaint`, หมวด 11 หมวด, ระดับ 1-4, เหตุผล 1 ประโยค และ `summaryTh` ภาษาไทย 1 ประโยค ห้ามใส่ตัวเลขที่ไม่มีในข้อมูล เมื่อ AI ไม่ตอบให้เก็บเรื่องเป็น `pending` พร้อม `error` เขียน `StepLog` ทุกการเรียกพร้อมเวลาและ token (FR2.1, FR1.6, FR3.3, FR7.1, NFR1-NFR3)
-- [ ] **B1.9 `GET /api/tickets`:** อ่านจากที่เก็บผล ไม่เรียก AI เรียงตามระดับแล้วตามจำนวนผู้แจ้ง คำนวณ `cost` จาก token จริง ถ้าไม่ได้ตั้งราคาให้ `costPerComplaint` เป็น `null` (FR4.1, FR7.2, FR8.1) ในขั้นนี้ 1 เรื่องร้องเรียน = 1 ใบงานไปก่อน จนกว่าจะทำขั้น 2 เสร็จ
+- [x] **B1.1 แก้ `src/server/ai.ts` ให้อ่านโมเดลจาก env:** อ่าน `AI_MODEL` (ถ้าไม่ตั้งใช้ `claude-opus-5-5`) และ `AI_FAST_MODEL` (ถ้าไม่ตั้งใช้ค่าของ `AI_MODEL`) ตอนเรียก ไม่ฝังชื่อ `claude-sonnet-5-5` / `claude-haiku-5-5` ไว้ในโค้ดอีก (Constraints โมเดล AI, FR8.1)
+- [x] **B1.2 แก้ข้อความ error ใน `src/server/ai.ts` ให้ตรง FR8.3:** `AI_BAD_OUTPUT` ต้องเป็น "AI ไม่ตอบ กดลองใหม่" เหมือน `AI_TIMEOUT` และ `AI_UNAVAILABLE` และใช้ `AiErrorCode` จาก `@/shared/types` แทนการประกาศซ้ำ (FR8.3, NFR2)
+- [x] **B1.3 เพิ่มค่าใน `TonHet/.env.example`:** `AI_MODEL=claude-opus-5-5`, `AI_FAST_MODEL=`, `AI_PRICE_INPUT_PER_MTOK=`, `AI_PRICE_OUTPUT_PER_MTOK=`, `NEXT_PUBLIC_USE_MOCK=false` ห้ามใส่ค่า key จริง (FR7.2, NFR4)
+- [x] **B1.4 ที่เก็บผลวิเคราะห์ (`AnalysisStore`) เป็นไฟล์ JSON ฝั่ง server:** อ่านและเขียนแบบทั้งไฟล์ (เขียนไฟล์ชั่วคราวแล้ว rename) เก็บ `analyzedAt` และ `model` และเก็บสำเนาผลชุดตั้งต้นแยกไว้ให้ปุ่มรีเซ็ต เสนอให้อ่าน path ของ `data/` จาก env (เช่น `TONHET_DATA_DIR` ค่าเริ่มต้น `../data`) เพราะแอปอยู่ใน `TonHet/` แต่ข้อมูลอยู่ที่ราก ให้เต๋าตัดสินชื่อ env และที่วางไฟล์ที่เก็บผล (FR8.1, Open Questions ใน requirements)
+- [x] **B1.5 `GET /api/import/files`** ตาม api.md (FR1.1)
+- [x] **B1.6 `POST /api/import`:** ตรวจไฟล์ทั้งไฟล์ (`IMPORT_NOT_JSON` พร้อมบรรทัดที่ผิด, `IMPORT_NOT_ARRAY`), ข้ามเรื่องที่ขาดฟิลด์บังคับพร้อม `skipped`, คัดลอกเฉพาะฟิลด์ที่อนุญาต, รับชื่อไฟล์ที่ไม่มี `/` `\` `..` เท่านั้น, จำกัดเนื้อไฟล์อัปโหลด 1 MB, ตั้ง `isBaseline` ตามกติกาชุดตั้งต้นใน api.md แล้วเริ่มงานเบื้องหลัง (FR1.1-FR1.4, FR6.2, NFR4)
+- [x] **B1.7 `GET /api/import/{jobId}` และตัวรันงาน:** วิเคราะห์พร้อมกันไม่เกิน 4 เรื่อง นับ `processed` และ `failed` ทีละเรื่อง ตอบ `IMPORT_BUSY` เมื่อมีงานค้าง (FR1.5)
+- [x] **B1.8 ขั้นจัดหมวด (`classify`):** prompt + JSON schema ของ `Classification` ใช้ `AI_FAST_MODEL` คืน `isComplaint`, หมวด 11 หมวด, ระดับ 1-4, เหตุผล 1 ประโยค และ `summaryTh` ภาษาไทย 1 ประโยค ห้ามใส่ตัวเลขที่ไม่มีในข้อมูล เมื่อ AI ไม่ตอบให้เก็บเรื่องเป็น `pending` พร้อม `error` เขียน `StepLog` ทุกการเรียกพร้อมเวลาและ token (FR2.1, FR1.6, FR3.3, FR7.1, NFR1-NFR3)
+- [x] **B1.9 `GET /api/tickets`:** อ่านจากที่เก็บผล ไม่เรียก AI เรียงตามระดับแล้วตามจำนวนผู้แจ้ง คำนวณ `cost` จาก token จริง ถ้าไม่ได้ตั้งราคาให้ `costPerComplaint` เป็น `null` (FR4.1, FR7.2, FR8.1) ในขั้นนี้ 1 เรื่องร้องเรียน = 1 ใบงานไปก่อน จนกว่าจะทำขั้น 2 เสร็จ
 - [ ] **B1.10 ปุ่มวิเคราะห์ใหม่รายเรื่องสำหรับเรื่องที่รอวิเคราะห์:** api.md ยังไม่มี endpoint นี้ (เรื่องที่รอวิเคราะห์ยังไม่มีใบงาน) ตอนนี้ใช้การนำเข้าไฟล์เดิมอีกครั้งได้ ถ้าต้องการปุ่มรายเรื่อง ให้เต๋าเพิ่ม endpoint ใน api.md ก่อน แล้วค่อยทำ (FR1.6)
 
 ### คิว
@@ -94,7 +94,7 @@
 - [ ] **B5.1 `POST /api/demo/reset`:** ลบเรื่องที่นำเข้าสดและผลการยืนยัน กลับไปที่สำเนาผลชุดตั้งต้น ไม่เรียก AI (FR4.2)
 - [ ] **B5.2 `POST /api/demo/reanalyze-all`:** ต้องมี `confirm: true` ไม่อย่างนั้นคืน `CONFIRM_REQUIRED` รันเป็นงานเบื้องหลังที่ดูความคืบหน้าได้ (FR4.3)
 - [ ] **B5.3 คำสั่ง `npm run check:rules`:** เพิ่ม script ใน `TonHet/package.json` ให้ fail เมื่อพบคำว่า `expected` หรือ `rootCauseLinks` ใน `src/` นอก `src/app/eval/` และ `src/app/api/eval/` หรือเมื่อมีไฟล์ `.env` (ยกเว้น `.env.example`) อยู่ใน git ให้เต๋ายืนยันว่า `src/app/api/eval/` นับเป็นโค้ดของหน้า `/eval` (FR10.1, FR6.3, NFR4)
-- [ ] **B5.4 แก้ข้อความ log `"[ai/health] unexpected"` ใน `src/app/api/ai/health/route.ts`** เพราะคำนี้มี `expected` อยู่ข้างใน และจะทำให้ B5.3 fail (FR10.1)
+- [x] **B5.4 แก้ข้อความ log `"[ai/health] unexpected"` ใน `src/app/api/ai/health/route.ts`** เพราะคำนี้มี `expected` อยู่ข้างใน และจะทำให้ B5.3 fail (FR10.1)
 - [ ] **B5.5 เพิ่ม `.env*` (ยกเว้น `.env.example`) ใน `.gitignore` ที่รากของ repo** ตอนนี้มีแค่ใน `TonHet/.gitignore` ถ้าจะวางไฟล์ env ไว้ที่รากหรือใน `data/` ต้องกันไว้ด้วย (NFR4)
 
 ### คิว

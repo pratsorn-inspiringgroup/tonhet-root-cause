@@ -38,7 +38,7 @@ export function BrandHeader({
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {tabs && (
-        <nav aria-label="ส่วนของหน้า" className="mt-4 -mb-3 flex gap-1 overflow-x-auto">
+        <nav aria-label="ส่วนของหน้า" className="mt-4 -mb-3 flex gap-2 overflow-x-auto">
           {tabs}
         </nav>
       )}
@@ -46,18 +46,39 @@ export function BrandHeader({
   );
 }
 
-export function BrandTab({ href, active, children }: { href: string; active?: boolean; children: ReactNode }) {
+/**
+ * variant "tab" = สลับมุมมองของหน้า (มีแท็บที่เลือกอยู่ ขีดเส้นใต้)
+ * variant "jump" = ลิงก์กระโดดไปส่วนในหน้า ไม่มีแท็บที่เลือก จึงต้องเป็นปุ่มมีพื้นและขอบให้เห็นว่ากดได้
+ */
+export function BrandTab({
+  href,
+  active,
+  variant = "tab",
+  children,
+}: {
+  href: string;
+  active?: boolean;
+  variant?: "tab" | "jump";
+  children: ReactNode;
+}) {
+  const jump = variant === "jump";
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       scroll={false}
       className={cn(
-        "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-lg whitespace-nowrap transition-colors hover:bg-white/12",
-        active ? "font-semibold text-brand-foreground" : "text-brand-soft-foreground",
-        active && "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-glyph",
+        "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-lg whitespace-nowrap transition-colors",
+        jump
+          ? "bg-white/10 font-medium text-brand-foreground ring-1 ring-white/25 ring-inset hover:bg-white/20"
+          : "hover:bg-white/12",
+        !jump && (active ? "font-semibold text-brand-foreground" : "text-brand-soft-foreground"),
+        !jump &&
+          active &&
+          "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-glyph",
       )}
     >
+      {jump && <Icon name="arrowDown" className="size-[1.1em] text-brand-glyph" />}
       {children}
     </Link>
   );

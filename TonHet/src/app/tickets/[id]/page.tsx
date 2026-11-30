@@ -96,10 +96,16 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
         }
         tabs={
           <>
-            <BrandTab href="#cause">ต้นเหตุ</BrandTab>
-            <BrandTab href="#impact">ถ้ายังไม่แก้</BrandTab>
-            <BrandTab href="#fix">งานแก้</BrandTab>
-            <BrandTab href="#complaints">
+            <BrandTab href="#cause" variant="jump">
+              ต้นเหตุ
+            </BrandTab>
+            <BrandTab href="#impact" variant="jump">
+              ถ้ายังไม่แก้
+            </BrandTab>
+            <BrandTab href="#fix" variant="jump">
+              งานแก้
+            </BrandTab>
+            <BrandTab href="#complaints" variant="jump">
               เรื่องที่รวม <span className="tabular-nums">{t.complaints.length}</span>
             </BrandTab>
           </>

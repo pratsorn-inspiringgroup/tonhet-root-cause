@@ -38,6 +38,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
   const escalate = shouldSuggestEscalate(t.urgency, d.impact);
   const items = d.impact?.kind === "items" ? d.impact.items : [];
   const spread = items.filter((i) => i.status === "ลามไปแล้ว").length;
+  const running = t.status === "running";
   const failed = t.status !== "analyzed";
 
   return (
@@ -114,10 +115,12 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
         <Card role="alert" className="mt-6 flex flex-wrap items-center gap-4 p-5">
           <Icon name="hourglass" className="size-8" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-semibold">รอวิเคราะห์</h2>
-            <p className="text-lg text-muted-foreground">{d.error ?? "ใบงานนี้ยังวิเคราะห์ไม่ครบทุกขั้น"}</p>
+            <h2 className="text-xl font-semibold">{running ? "กำลังวิเคราะห์" : "รอวิเคราะห์"}</h2>
+            <p className="text-lg text-muted-foreground">
+              {running ? "AI กำลังวิเคราะห์ใบงานนี้ โหลดหน้าใหม่เพื่อดูผล" : (d.error ?? "ใบงานนี้ยังวิเคราะห์ไม่ครบทุกขั้น")}
+            </p>
           </div>
-          <ReanalyzeButton ticketId={t.id} label="ลองใหม่" />
+          {!running && <ReanalyzeButton ticketId={t.id} label="ลองใหม่" />}
         </Card>
       )}
 
@@ -135,7 +138,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
             links={d.links}
             model={t.model}
             analyzedAt={t.analyzedAt}
-            action={failed ? <ReanalyzeButton ticketId={t.id} /> : undefined}
+            action={failed && !running ? <ReanalyzeButton ticketId={t.id} /> : undefined}
           />
         </div>
       </div>

@@ -189,7 +189,7 @@ function ImpactItem({ item, d }: { item: Impact; d: TicketDetail }) {
           ภายใน <span className="font-semibold text-foreground">{item.within}</span>
         </span>
         <LevelMeter label="โอกาส" level={item.likelihood} />
-        {item.status === "อาจลามต่อ" && <Tag>AI คาดการณ์</Tag>}
+        {(item.aiPredicted ?? item.status === "อาจลามต่อ") && <Tag>AI คาดการณ์</Tag>}
         {escalate && (
           <span className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-u1">
             <Icon name="circleArrowUp" className="size-4" />

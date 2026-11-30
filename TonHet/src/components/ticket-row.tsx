@@ -48,7 +48,7 @@ export function TicketRow({ t }: { t: TicketSummary }) {
             {t.status !== "analyzed" && (
               <span className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap text-foreground">
                 <Icon name="hourglass" className="size-4" />
-                รอวิเคราะห์
+                {t.status === "running" ? "กำลังวิเคราะห์" : "รอวิเคราะห์"}
               </span>
             )}
           </span>

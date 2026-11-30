@@ -270,10 +270,11 @@ function JobProgress({ job }: { job: ImportJob }) {
 
   return (
     <section aria-label="ความคืบหน้าการนำเข้า" className="fade-in flex flex-col gap-3 border-t border-border pt-4">
-      <p role="status" className="flex items-center gap-2 text-lg font-medium">
+      {/* ความคืบหน้าและ "นำเข้าเสร็จ" ประกาศผ่าน role="status" ส่วน error ใช้ role="alert" ด้านล่าง */}
+      <p role="status" aria-atomic="true" className="flex items-center gap-2 text-lg font-medium">
         {job.done ? <Icon name={job.error ? "circleX" : "circleCheck"} className={job.error ? "text-u1" : undefined} /> : <Spinner />}
         {job.done
-          ? `นำเข้าแล้ว ${done} เรื่อง${job.skipped.length ? ` · ข้าม ${job.skipped.length} เรื่อง` : ""}${failed ? ` · รอวิเคราะห์ ${failed} เรื่อง` : ""}`
+          ? `นำเข้าเสร็จ ${done} เรื่อง${job.skipped.length ? ` · ข้าม ${job.skipped.length} เรื่อง` : ""}${failed ? ` · รอวิเคราะห์ ${failed} เรื่อง` : ""}`
           : `วิเคราะห์แล้ว ${done} จาก ${total} เรื่อง${stepNote}`}
       </p>
       {job.error && (

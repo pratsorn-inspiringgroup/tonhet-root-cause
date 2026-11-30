@@ -54,7 +54,8 @@ function MapCanvas({ points }: { points: MapPoint[] }) {
   };
 
   return (
-    <div className="relative h-72 overflow-hidden rounded-lg bg-muted" aria-hidden>
+    // ไม่ใช้ aria-hidden เพราะในแผนที่มีปุ่มซูมที่กด Tab ไปถึงได้ (ชื่อปุ่มเป็นไทยจาก language="th" ใน MapsProvider)
+    <div role="region" aria-label="แผนที่ตำแหน่ง (ตำแหน่งเดียวกันอยู่ในรายการใต้แผนที่)" className="relative h-72 overflow-hidden rounded-lg bg-muted">
       <Map
         mapId={GOOGLE_MAPS_MAP_ID}
         defaultBounds={bounds}

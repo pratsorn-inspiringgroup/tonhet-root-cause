@@ -1,0 +1,15 @@
+{
+  "AI_TIMEOUT": { "ok": false, "code": "AI_TIMEOUT", "message": "AI ไม่ตอบ กดลองใหม่" },
+  "AI_BAD_OUTPUT": { "ok": false, "code": "AI_BAD_OUTPUT", "message": "AI ไม่ตอบ กดลองใหม่" },
+  "AI_UNAVAILABLE": { "ok": false, "code": "AI_UNAVAILABLE", "message": "AI ไม่ตอบ กดลองใหม่" },
+  "BAD_REQUEST": { "ok": false, "code": "BAD_REQUEST", "message": "ข้อมูลที่ส่งมาไม่ถูกต้อง: ต้องเลือกไฟล์หรืออัปโหลดไฟล์" },
+  "IMPORT_FILE_NOT_FOUND": { "ok": false, "code": "IMPORT_FILE_NOT_FOUND", "message": "ไม่พบไฟล์ ตัวอย่าง.json ในโฟลเดอร์นำเข้า" },
+  "IMPORT_NOT_JSON": { "ok": false, "code": "IMPORT_NOT_JSON", "message": "ไฟล์นี้ไม่ใช่ JSON: ผิดที่บรรทัด 3 ตัวที่ 15" },
+  "IMPORT_NOT_ARRAY": { "ok": false, "code": "IMPORT_NOT_ARRAY", "message": "ไฟล์ต้องเป็นรายการของเรื่อง (JSON array) แต่ไฟล์นี้เป็น object" },
+  "IMPORT_BUSY": { "ok": false, "code": "IMPORT_BUSY", "message": "กำลังวิเคราะห์ชุดก่อนหน้าอยู่ รอให้เสร็จก่อน" },
+  "NOT_FOUND": { "ok": false, "code": "NOT_FOUND", "message": "ไม่พบใบงานนี้" },
+  "CONFIRM_REQUIRED": { "ok": false, "code": "CONFIRM_REQUIRED", "message": "ต้องกดยืนยันก่อนวิเคราะห์ใหม่ทั้งหมด" },
+  "BASELINE_MISSING": { "ok": false, "code": "BASELINE_MISSING", "message": "ยังไม่มีผลวิเคราะห์ชุดตั้งต้น นำเข้าเรื่องตั้งต้นก่อน" },
+  "DATA_FILE_MISSING": { "ok": false, "code": "DATA_FILE_MISSING", "message": "ไม่พบไฟล์ข้อมูลจำลอง" },
+  "INTERNAL": { "ok": false, "code": "INTERNAL", "message": "ระบบขัดข้อง กดลองใหม่" }
+}

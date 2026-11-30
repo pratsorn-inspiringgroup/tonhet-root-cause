@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "jobId": "J-FX-01",
+  "state": "running",
+  "total": 6,
+  "processed": 4,
+  "failed": 1,
+  "startedAt": "2026-11-30T08:20:00+07:00",
+  "finishedAt": null
+}

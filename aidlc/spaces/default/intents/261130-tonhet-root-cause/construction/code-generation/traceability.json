@@ -1,0 +1,283 @@
+{
+    "stage":  "code-generation",
+    "upstream_ids":  [
+                         "FR1.1",
+                         "FR1.2",
+                         "FR1.3",
+                         "FR1.4",
+                         "FR1.5",
+                         "FR1.6",
+                         "FR2.1",
+                         "FR2.2",
+                         "FR2.3",
+                         "FR2.4",
+                         "FR2.5",
+                         "FR2.6",
+                         "FR2.7",
+                         "FR3.1",
+                         "FR3.2",
+                         "FR3.3",
+                         "FR3.4",
+                         "FR4.1",
+                         "FR4.2",
+                         "FR4.3",
+                         "FR5.1",
+                         "FR5.2",
+                         "FR5.3",
+                         "FR5.4",
+                         "FR5.5",
+                         "FR5.6",
+                         "FR5.7",
+                         "FR5.8",
+                         "FR6.1",
+                         "FR6.2",
+                         "FR6.3",
+                         "FR7.1",
+                         "FR7.2",
+                         "FR8.1",
+                         "FR8.2",
+                         "FR8.3",
+                         "FR9.1",
+                         "FR10.1",
+                         "NFR1",
+                         "NFR2",
+                         "NFR3",
+                         "NFR4",
+                         "NFR5",
+                         "NFR6",
+                         "NFR7",
+                         "NFR8"
+                     ],
+    "coverage":  [
+                     {
+                         "id":  "FR1.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR1.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR1.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR1.4",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR1.5",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR1.6",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.4",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.5",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.6",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR2.7",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR3.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR3.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR3.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR3.4",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR4.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR4.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR4.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.4",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.5",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.6",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.7",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR5.8",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR6.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR6.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR6.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR7.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR7.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR8.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR8.2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR8.3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR9.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "FR10.1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR1",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR2",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR3",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR4",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR5",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR6",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR7",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     },
+                     {
+                         "id":  "NFR8",
+                         "status":  "Deferred",
+                         "target":  "ผู้ใช้สั่ง: สร้างแค่ contracts/api.md, src/shared/types.ts, fixtures และ TASKS.md แล้วหยุดรออนุมัติ โค้ดแอปของข้อนี้อยู่ใน TASKS.md"
+                     }
+                 ]
+}

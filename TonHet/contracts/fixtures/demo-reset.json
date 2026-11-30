@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "meta": {
+    "analyzedAt": "2026-11-30T08:30:00+07:00",
+    "model": "claude-opus-5-5"
+  },
+  "ticketCount": 3,
+  "complaintCount": 6
+}

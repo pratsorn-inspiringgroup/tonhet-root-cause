@@ -19,6 +19,7 @@ npm run dev                     # http://localhost:3000
 | `npm run dev` | dev server |
 | `npm run dev:https` | dev แบบ HTTPS (ทดสอบ geolocation/PWA บนมือถือ) |
 | `npm run build && npm start` | production |
+| `bun run tunnel` | build + production + ลิงก์สาธารณะผ่าน Cloudflare Quick Tunnel (ต้องมี `cloudflared`) กด `r` build ใหม่ (ลิงก์เดิม) `q` ออก |
 | `npm run typecheck` | ตรวจ type |
 
 Deploy: Vercel → ตั้ง env `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (ค่า `NEXT_PUBLIC_*` ถูกฝังตอน build ถ้าแก้ต้อง redeploy)

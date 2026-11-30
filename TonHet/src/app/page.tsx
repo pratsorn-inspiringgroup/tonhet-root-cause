@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { ChannelLabel, Tag } from "@/components/badges";
 import { Icon } from "@/components/ui/icon";
 import { IntakePanel } from "@/components/intake-panel";
 import { BrandHeader, BrandTab, EmptyState, ErrorCard, Stat, StatBand } from "@/components/page-parts";
@@ -42,6 +43,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
   const { stats } = overview;
   const rows = overview.tickets.filter(VIEWS[view].filter);
   const cost = stats.costPerComplaint;
+  const pending = overview.pendingComplaints ?? [];
 
   return (
     <div className="flex flex-col">
@@ -93,7 +95,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           label="ต้นเหตุ"
           value={
             <span className="inline-flex items-center gap-2">
-              <Icon name="link" className="size-7" />
+              <Icon name="link" className="size-7 text-brand" />
               {num(stats.links)}
             </span>
           }
@@ -113,7 +115,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           <CardHeader
             title={
               <>
-                {view === "all" ? "รายการใบงาน" : VIEWS[view].label} <span className="tabular-nums text-muted-foreground">{rows.length}</span>
+                {view === "all" ? "รายการใบงาน" : VIEWS[view].label} <span className="tabular-nums text-brand">{rows.length}</span>
+                <span className="ml-2 text-base font-normal text-muted-foreground">
+                  ใบงาน จาก <span className="font-semibold tabular-nums text-foreground">{num(stats.complaints - stats.nonComplaints)}</span> เรื่องร้องเรียน
+                </span>
               </>
             }
             titleId="tickets-title"
@@ -150,6 +155,50 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           <IntakePanel sources={sources} />
         </div>
       </div>
+
+      {pending.length > 0 && (
+        <Card aria-labelledby="pending-title" className="mt-6">
+          <CardHeader
+            title={
+              <span className="inline-flex items-center gap-2">
+                <Icon name="hourglass" className="text-u2" />
+                เรื่องที่รอวิเคราะห์ <span className="tabular-nums text-u2">{pending.length}</span>
+              </span>
+            }
+            titleId="pending-title"
+            action={
+              <Toggletip label="เรื่องที่รอวิเคราะห์">
+                เรื่องที่ AI ยังจัดหมวดไม่สำเร็จจึงยังไม่มีใบงาน เรื่องถูกบันทึกไว้แล้ว นำเข้าไฟล์เดิมอีกครั้งเพื่อวิเคราะห์ใหม่
+              </Toggletip>
+            }
+          />
+          <ul className="divide-y divide-border border-t border-border">
+            {pending.map((c) => (
+              <li key={c.id} className="grid gap-1 px-5 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-4">
+                <div className="min-w-0">
+                  <p className="truncate text-lg">{c.text}</p>
+                  <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted-foreground">
+                    <span className="font-semibold tabular-nums text-foreground">{c.id}</span>
+                    <ChannelLabel channel={c.channel} />
+                    <time dateTime={c.reportedAt} title={dateTime(c.reportedAt)}>
+                      {relativeTime(c.reportedAt)}
+                    </time>
+                  </p>
+                </div>
+                {c.status === "running" ? (
+                  <Tag tone="info" icon="loader">
+                    กำลังวิเคราะห์
+                  </Tag>
+                ) : (
+                  <Tag tone="danger" icon="octagonAlert">
+                    {c.error ?? "รอวิเคราะห์"}
+                  </Tag>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

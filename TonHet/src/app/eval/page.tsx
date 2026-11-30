@@ -18,10 +18,10 @@ function Blocks({ filled, total, extra = 0, label }: { filled: number; total: nu
   return (
     <span role="img" aria-label={label} className="flex flex-wrap gap-1.5">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cn("size-5 rounded-sm", i < filled ? "bg-ink" : "border-2 border-border-strong")} />
+        <span key={i} className={cn("size-5 rounded-sm", i < filled ? "bg-brand" : "border-2 border-border-strong")} />
       ))}
       {Array.from({ length: extra }, (_, i) => (
-        <span key={`x${i}`} className="size-5 rounded-sm border-2 border-dashed border-ink" />
+        <span key={`x${i}`} className="size-5 rounded-sm border-2 border-dashed border-u2" />
       ))}
     </span>
   );
@@ -31,7 +31,7 @@ function Metric({ n, title, value, children }: { n: number; title: string; value
   return (
     <div className="flex flex-col gap-3 px-5 py-2 md:border-l md:border-border md:first:border-l-0">
       <h2 className="flex items-center gap-2 text-lg font-medium text-muted-foreground">
-        <span className="grid size-7 place-items-center rounded-full bg-muted text-base font-semibold text-foreground tabular-nums">
+        <span className="grid size-7 place-items-center rounded-full bg-brand text-base font-semibold text-brand-foreground tabular-nums">
           {n}
         </span>
         {title}

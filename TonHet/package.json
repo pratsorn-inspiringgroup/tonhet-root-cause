@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "dev:https": "next dev --experimental-https",
+    "tunnel": "bun scripts/tunnel.ts",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

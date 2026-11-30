@@ -48,6 +48,8 @@ export interface Complaint extends ComplaintInput {
   classification: Classification | null;
   /** เหตุผลที่ AI รวมเรื่องนี้เข้าใบงาน (ขั้นตรวจเรื่องซ้ำ) ไม่มีถ้าเป็นเรื่องแรกของใบงาน */
   mergeReason?: string;
+  /** true = ขึ้นป้าย "ให้เจ้าหน้าที่ตรวจ" พร้อมป้ายภาษา (ยังไม่อยู่ในสัญญา contracts/api.md) */
+  needsHumanCheck?: boolean;
 }
 
 /** pending/failed บนจอ = "รอวิเคราะห์", running = "กำลังวิเคราะห์" */
@@ -178,6 +180,8 @@ export interface PendingComplaint {
   id: string;
   channel: Channel;
   text: string;
+  /** ภาษาของข้อความ ใช้ใส่ lang ให้โปรแกรมอ่านหน้าจออ่านถูกภาษา */
+  lang?: string;
   reportedAt: string;
   status: "pending" | "running" | "failed";
   /** ข้อความภาษาคน เช่น "AI ไม่ตอบ กดลองใหม่" */

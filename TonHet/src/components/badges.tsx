@@ -3,30 +3,42 @@ import { cn } from "@/lib/cn";
 import { CHANNEL_ORDER, CHANNELS, URGENCY, languageName } from "@/lib/reference";
 import { Icon, type IconName } from "./ui/icon";
 
-// ป้ายที่ใช้บอกความหมาย: ทุกป้ายมี ไอคอน (รูปทรงต่างกัน) + ตัวเลขหรือคำ ไม่ใช้สีอย่างเดียว
-// เปิดจอขาวดำแล้วยังแยกได้จากรูปทรงไอคอน ตัวเลข และคำ
+// ป้ายที่บอกความหมาย: สีเต็มตามปกติ และมีไอคอน (รูปทรงต่างกัน) + ตัวเลขหรือคำเสมอ
+// คนที่เห็นสีอ่านจากสีได้ทันที คนตาบอดสีหรือเปิดจอขาวดำยังแยกได้จากรูปทรง ตัวเลข และคำ
 
-const URGENCY_STYLE: Record<Urgency, { icon: IconName; className: string; tint: string }> = {
-  1: { icon: "octagonAlert", className: "text-u1 ring-u1/35", tint: "bg-u1/10" },
-  2: { icon: "triangleAlert", className: "text-u2 ring-u2/35", tint: "bg-u2/10" },
-  3: { icon: "circleDot", className: "text-u3 ring-u3/30", tint: "bg-u3/8" },
-  4: { icon: "circleMinus", className: "text-u4 ring-u4/30", tint: "bg-u4/8" },
+const URGENCY_STYLE: Record<Urgency, { icon: IconName; className: string }> = {
+  1: { icon: "octagonAlert", className: "bg-u1-solid text-u1-on" },
+  2: { icon: "triangleAlert", className: "bg-u2-solid text-u2-on" },
+  3: { icon: "circleDot", className: "bg-u3-solid text-u3-on" },
+  4: { icon: "circleMinus", className: "bg-u4-solid text-u4-on" },
 };
 
-export function UrgencyBadge({ level, onBrand = false, className }: { level: Urgency; onBrand?: boolean; className?: string }) {
+export function UrgencyBadge({ level, className }: { level: Urgency; onBrand?: boolean; className?: string }) {
   const s = URGENCY_STYLE[level];
   return (
     <span
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-lg font-semibold whitespace-nowrap ring-1 ring-inset",
+        "inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-lg font-semibold whitespace-nowrap shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)]",
         s.className,
-        onBrand ? "bg-background" : s.tint,
         className,
       )}
     >
       <Icon name={s.icon} />
       <span className="tabular-nums">{level}</span>
       <span>{URGENCY[level].label}</span>
+    </span>
+  );
+}
+
+/** ไอคอนระดับแบบเล็ก ใช้ในบรรทัดข้อความ (สี + รูปทรง + ตัวเลข) */
+export function UrgencyInline({ level }: { level: Urgency }) {
+  const s = URGENCY_STYLE[level];
+  const text = { 1: "text-u1", 2: "text-u2", 3: "text-u3", 4: "text-u4" }[level];
+  return (
+    <span className={cn("inline-flex items-center gap-1 font-semibold whitespace-nowrap", text)}>
+      <Icon name={s.icon} className="size-4" />
+      <span className="tabular-nums">{level}</span>
+      {URGENCY[level].label}
     </span>
   );
 }
@@ -41,7 +53,7 @@ const CHANNEL_ICON: Record<Channel, IconName> = {
 export function ChannelLabel({ channel, className }: { channel: Channel; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap", className)}>
-      <Icon name={CHANNEL_ICON[channel]} className="size-[1.1em]" />
+      <Icon name={CHANNEL_ICON[channel]} className="size-[1.1em] text-brand" />
       {CHANNELS[channel].name}
     </span>
   );
@@ -62,7 +74,7 @@ export function ChannelCountList({ counts, className }: { counts: ChannelCounts;
   );
 }
 
-/** ระดับ สูง/กลาง/ต่ำ: แท่ง 3 ขั้น + คำ */
+/** ระดับ สูง/กลาง/ต่ำ: แท่ง 3 ขั้นสีแบรนด์ + คำ */
 export function LevelMeter({ label, level }: { label: string; level: Level }) {
   const n = level === "สูง" ? 3 : level === "กลาง" ? 2 : 1;
   return (
@@ -71,7 +83,7 @@ export function LevelMeter({ label, level }: { label: string; level: Level }) {
         {[1, 2, 3].map((i) => (
           <span
             key={i}
-            className={cn("w-1.5 rounded-sm", i <= n ? "bg-foreground" : "bg-border-strong")}
+            className={cn("w-1.5 rounded-sm", i <= n ? "bg-brand" : "bg-border-strong")}
             style={{ height: `${33 * i}%` }}
           />
         ))}
@@ -82,9 +94,9 @@ export function LevelMeter({ label, level }: { label: string; level: Level }) {
 }
 
 const REVIEW: Record<ReviewStatus, { icon: IconName; label: string; className: string }> = {
-  pending: { icon: "hourglass", label: "รอเจ้าหน้าที่ยืนยัน", className: "text-foreground bg-muted" },
-  confirmed: { icon: "circleCheck", label: "เจ้าหน้าที่ยืนยันแล้ว", className: "bg-ink text-white [&_svg]:text-brand-glyph" },
-  rejected: { icon: "circleX", label: "เจ้าหน้าที่ปฏิเสธ", className: "text-foreground bg-background ring-1 ring-inset ring-input" },
+  pending: { icon: "hourglass", label: "รอเจ้าหน้าที่ยืนยัน", className: "bg-warning-tint text-u2" },
+  confirmed: { icon: "circleCheck", label: "เจ้าหน้าที่ยืนยันแล้ว", className: "bg-success-solid text-white" },
+  rejected: { icon: "circleX", label: "เจ้าหน้าที่ปฏิเสธ", className: "bg-danger-tint text-u1" },
 };
 
 export function ReviewBadge({ status }: { status: ReviewStatus }) {
@@ -92,7 +104,7 @@ export function ReviewBadge({ status }: { status: ReviewStatus }) {
   return (
     <span
       key={status}
-      className={cn("pop inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-base font-medium whitespace-nowrap", r.className)}
+      className={cn("pop inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-base font-semibold whitespace-nowrap", r.className)}
     >
       <Icon name={r.icon} />
       {r.label}
@@ -104,17 +116,36 @@ export function LanguageBadge({ code }: { code?: string }) {
   const name = languageName(code);
   if (!name || code === "th") return null;
   return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-muted px-2 text-base font-medium whitespace-nowrap">
+    <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-info-tint px-2 text-base font-semibold whitespace-nowrap text-info">
       <Icon name="languages" className="size-4" />
       {name}
     </span>
   );
 }
 
-/** ป้ายเล็กสีกลาง: ไอคอน + คำ */
-export function Tag({ icon, children, className }: { icon?: IconName; children: React.ReactNode; className?: string }) {
+const TONES = {
+  neutral: "bg-muted text-foreground",
+  brand: "bg-brand-tint text-brand",
+  info: "bg-info-tint text-info",
+  success: "bg-success-tint text-success",
+  warning: "bg-warning-tint text-u2",
+  danger: "bg-danger-tint text-u1",
+} as const;
+
+/** ป้ายเล็ก: ไอคอน + คำ เลือกโทนตามความหมาย */
+export function Tag({
+  icon,
+  tone = "neutral",
+  children,
+  className,
+}: {
+  icon?: IconName;
+  tone?: keyof typeof TONES;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex h-8 items-center gap-1.5 rounded-md bg-muted px-2 text-base font-medium whitespace-nowrap", className)}>
+    <span className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-base font-medium whitespace-nowrap", TONES[tone], className)}>
       {icon && <Icon name={icon} className="size-4" />}
       {children}
     </span>

@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
-  สีทั้งระบบแตกจากสีแบรนด์เดียว: เขียวป่า oklch(0.43 0.087 156) (งานเขต งานกลางแจ้ง งานบริการสาธารณะ)
+  ค่าเริ่มต้นเป็นหน้าเว็บสีเต็มตามแบรนด์สำหรับทุกคน สีแบรนด์เดียว: เขียวป่า oklch(0.43 0.087 156)
   สีระดับความเร่งด่วนใช้ชุดที่คนตาบอดสีแยกได้ (แดงส้ม / เหลืองอำพัน / น้ำเงิน / เทา ตามแนว Okabe-Ito)
-  และทุกป้ายมีไอคอนรูปทรงต่างกัน + ตัวเลข + คำเสมอ ตัวอักษรทุกสีผ่าน WCAG AA บนพื้นขาว
+  สีไม่เคยบอกความหมายลำพัง: ทุกป้ายมีไอคอนรูปทรงต่างกัน + ตัวเลข/คำ
+  ตัวช่วยที่หนักกว่านั้น (ตัวอักษรใหญ่ คอนทราสต์สูง ทดสอบขาวดำ) เป็นโหมดที่ผู้ใช้เปิดเองในแถบข้าง
 */
 :root {
   --brand-h: 156;
@@ -25,10 +26,46 @@
   --brand-tint: oklch(0.96 0.03 var(--brand-h));
   --brand-glyph: oklch(0.82 0.11 158);
 
-  --u1: oklch(0.5 0.17 35);
-  --u2: oklch(0.5 0.11 70);
-  --u3: oklch(0.47 0.13 252);
+  /* ระดับความเร่งด่วน: u* = สีตัวอักษร/ไอคอนบนพื้นขาว (ผ่าน AA), u*-solid = สีพื้นของป้ายแบบทึบ, u*-on = ตัวอักษรบนพื้นทึบ */
+  --u1: oklch(0.53 0.19 33);
+  --u1-solid: oklch(0.58 0.2 33);
+  --u1-on: oklch(1 0 0);
+  --u2: oklch(0.52 0.12 68);
+  --u2-solid: oklch(0.82 0.16 78);
+  --u2-on: oklch(0.24 0.04 70);
+  --u3: oklch(0.5 0.15 255);
+  --u3-solid: oklch(0.56 0.16 255);
+  --u3-on: oklch(1 0 0);
   --u4: oklch(0.46 0.012 var(--brand-h));
+  --u4-solid: oklch(0.92 0.008 var(--brand-h));
+  --u4-on: oklch(0.3 0.012 var(--brand-h));
+
+  /* สถานะ: success แยกโทนจากสีแบรนด์ (เขียวอมฟ้า) เพื่อไม่ให้อ่านเป็น "สีแบรนด์" */
+  --success: oklch(0.5 0.11 175);
+  --success-solid: oklch(0.52 0.12 175);
+  --success-tint: oklch(0.95 0.035 175);
+  --info: oklch(0.5 0.15 255);
+  --info-tint: oklch(0.95 0.03 255);
+  --warning-tint: oklch(0.96 0.05 85);
+  --danger-tint: oklch(0.96 0.03 33);
+}
+
+/* คอนทราสต์สูง (เลือกเองจากแถบข้าง หรือระบบปฏิบัติการขอ): ตัวอักษรรองเข้มขึ้น เส้นขอบชัดขึ้น สีแบรนด์ยังอยู่ */
+html[data-contrast="high"] {
+  --muted-foreground: oklch(0.3 0.012 var(--brand-h));
+  --border: oklch(0.55 0.01 var(--brand-h));
+  --border-strong: oklch(0.4 0.01 var(--brand-h));
+  --input: oklch(0.35 0.01 var(--brand-h));
+  --brand-soft-foreground: oklch(0.97 0.01 var(--brand-h));
+  --u2: oklch(0.42 0.1 68);
+}
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: oklch(0.3 0.012 var(--brand-h));
+    --border: oklch(0.55 0.01 var(--brand-h));
+    --border-strong: oklch(0.4 0.01 var(--brand-h));
+    --input: oklch(0.35 0.01 var(--brand-h));
+  }
 }
 
 @theme inline {
@@ -53,6 +90,21 @@
   --color-u2: var(--u2);
   --color-u3: var(--u3);
   --color-u4: var(--u4);
+  --color-u1-solid: var(--u1-solid);
+  --color-u2-solid: var(--u2-solid);
+  --color-u3-solid: var(--u3-solid);
+  --color-u4-solid: var(--u4-solid);
+  --color-u1-on: var(--u1-on);
+  --color-u2-on: var(--u2-on);
+  --color-u3-on: var(--u3-on);
+  --color-u4-on: var(--u4-on);
+  --color-success: var(--success);
+  --color-success-solid: var(--success-solid);
+  --color-success-tint: var(--success-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-warning-tint: var(--warning-tint);
+  --color-danger-tint: var(--danger-tint);
 
   --shadow-card: 0 1px 2px oklch(0.2 0.02 var(--brand-h) / 0.08), 0 2px 6px oklch(0.2 0.02 var(--brand-h) / 0.06);
   --shadow-float: 0 4px 14px oklch(0.2 0.02 var(--brand-h) / 0.16), 0 1px 2px oklch(0.2 0.02 var(--brand-h) / 0.08);

@@ -28,6 +28,7 @@ const TIMEOUT_MS = 60_000;
 const REANALYZE_TIMEOUT_MS = 120_000; // วิเคราะห์ใบงานใหม่รอผล AI 3 ขั้น ขั้นละไม่เกิน 10 วินาที ถามซ้ำได้ 1 ครั้ง
 const NO_ADDRESS = "ไม่ระบุที่อยู่";
 const SEED_LABEL = "เรื่องตั้งต้นทั้งหมด";
+const MISSING_ROUTE = "ระบบหลังบ้านยังไม่มีบริการนี้ ตรวจว่าเซิร์ฟเวอร์เป็นเวอร์ชันล่าสุด แล้วกดลองใหม่";
 const STEP_ORDER: PipelineStepId[] = ["classify", "retrieve", "verify", "rootCause", "impact", "generate"];
 /** ลำดับความสำคัญของงานแก้ 1-4 (สเกลเดียวกับระดับ) เป็นคำบนจอ */
 const PRIORITY: Record<S.Urgency, FixProposal["priority"]> = { 1: "ด่วนที่สุด", 2: "ด่วน", 3: "ตามคิว", 4: "ตามคิว" };
@@ -73,6 +74,8 @@ async function call<T>(path: string, init?: { method?: "GET" | "POST"; body?: un
   if (!res.ok) {
     const { code, message } = readError(body);
     console.error("[api]", path, res.status, code ?? "", message ?? "");
+    // ทุก endpoint ตอบ error เป็น ApiError ถ้า 404 ไม่มี code แปลว่าไม่มี route นี้ (เซิร์ฟเวอร์เก่า) ห้ามถือว่า "ไม่พบใบงาน"
+    if (!code && res.status === 404) throw new ApiError("INTERNAL", MISSING_ROUTE);
     const known = code && isApiErrorCode(code) ? code : res.status === 404 ? "NOT_FOUND" : "INTERNAL";
     // แสดง message ของ API ตรงๆ ไม่มีข้อความจึงใช้ข้อความสำรองของรหัสนั้น
     throw new ApiError(known, message);

@@ -5,6 +5,7 @@ import { ApiError } from "../errors";
 import { parseImport } from "../import-format";
 import { costThb } from "../price";
 import type {
+  GeoPoint,
   CategoryId,
   Classification,
   Complaint,

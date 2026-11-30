@@ -3,7 +3,6 @@ import { IBM_Plex_Sans_Thai } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
 import { AppSidebar } from "@/components/app-sidebar";
 import { InputModality } from "@/components/input-modality";
-import { MapsProvider } from "@/components/maps-provider";
 import { SWRegister } from "@/components/sw-register";
 import { DISPLAY_INIT_SCRIPT } from "@/lib/display";
 import "./globals.css";
@@ -40,12 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           ข้ามไปเนื้อหาหลัก
         </a>
-        <MapsProvider>
-          <AppSidebar />
-          <main id="main" tabIndex={-1} className="min-w-0 px-4 py-4 outline-none lg:py-3 lg:pr-4 lg:pl-[19.75rem]">
-            {children}
-          </main>
-        </MapsProvider>
+        <AppSidebar />
+        <main id="main" tabIndex={-1} className="min-w-0 px-4 py-4 outline-none lg:py-3 lg:pr-4 lg:pl-[19.75rem]">
+          {children}
+        </main>
         <InputModality />
         <SWRegister />
       </body>

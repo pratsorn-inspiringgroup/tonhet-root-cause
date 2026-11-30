@@ -7,7 +7,8 @@ import { PipelinePanel } from "@/components/pipeline-panel";
 import { ReanalyzeButton } from "@/components/ticket-actions";
 import { CauseSection, ComplaintsSection, FixSection, ImpactSection } from "@/components/ticket-sections";
 import { buttonClass } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { TicketMap, type MapPoint } from "@/components/ticket-map";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { getApi } from "@/lib/api";
@@ -41,6 +42,24 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
   const running = t.status === "running";
   const failed = t.status !== "analyzed";
 
+  // หมุดบนแผนที่: เรื่องในใบงานนี้ (เลขตามลำดับ) และใบงานที่โยงกันด้วยต้นเหตุ
+  const points: MapPoint[] = [
+    ...t.complaints
+      .filter((c) => typeof c.lat === "number" && typeof c.lng === "number")
+      .map((c) => ({ id: c.id, label: c.address ?? CATEGORIES[t.category].name, lat: c.lat!, lng: c.lng!, kind: "complaint" as const })),
+    ...Object.values(d.related)
+      .filter((r) => r.location)
+      .map((r) => ({
+        id: r.id,
+        label: `${CATEGORIES[r.category].name} ${r.address}`,
+        lat: r.location!.lat,
+        lng: r.location!.lng,
+        kind: "related" as const,
+        href: `/tickets/${r.id}`,
+        urgency: r.urgency,
+      })),
+  ];
+
   return (
     <div className="flex flex-col">
       <BrandHeader
@@ -69,7 +88,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
         }
         actions={
           escalate && (
-            <span className="inline-flex h-11 items-center gap-2 rounded-lg bg-background px-3 text-lg font-semibold text-u1">
+            <span className="inline-flex h-11 items-center gap-2 rounded-lg bg-u1-solid px-3 text-lg font-semibold text-u1-on shadow-float">
               <Icon name="circleArrowUp" />
               ควรพิจารณาเลื่อนระดับ
             </span>
@@ -113,7 +132,15 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
 
       {failed && (
         <Card role="alert" className="mt-6 flex flex-wrap items-center gap-4 p-5">
-          <Icon name="hourglass" className="size-8" />
+          <span
+            className={
+              running
+                ? "grid size-12 place-items-center rounded-full bg-info-tint text-info"
+                : "grid size-12 place-items-center rounded-full bg-danger-tint text-u1"
+            }
+          >
+            {running ? <Icon name="loader" className="size-7 animate-spin motion-reduce:animate-none" /> : <Icon name="octagonAlert" className="size-7" />}
+          </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-semibold">{running ? "กำลังวิเคราะห์" : "รอวิเคราะห์"}</h2>
             <p className="text-lg text-muted-foreground">
@@ -131,8 +158,15 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
           <FixSection d={d} />
           <ComplaintsSection d={d} />
         </div>
-        <div className="xl:sticky xl:top-3">
+        <div className="flex flex-col gap-6">
+          <Card aria-labelledby="map-title">
+            <CardHeader title="ตำแหน่ง" titleId="map-title" />
+            <CardContent>
+              <TicketMap points={points} />
+            </CardContent>
+          </Card>
           <PipelinePanel
+            complaints={t.complaints.length}
             steps={d.pipeline}
             cost={d.cost}
             links={d.links}

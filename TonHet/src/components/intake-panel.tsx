@@ -260,19 +260,26 @@ export function IntakePanel({ sources }: { sources: ImportSource[] }) {
 }
 
 function JobProgress({ job }: { job: ImportJob }) {
-  const total = job.items.length;
-  const done = job.items.filter((i) => i.status === "done").length;
-  const failed = job.items.filter((i) => i.status === "failed").length;
-  const pct = total ? Math.round(((done + failed) / total) * 100) : 100;
+  const { total, done, failed, step } = job.progress;
+  // API จริงนับเฉพาะขั้นจัดหมวด ครบทุกเรื่องแล้วยังมีขั้นอื่นต่อ แถบจึงไม่เต็มจนกว่างานจะจบ
+  const pct = job.done ? 100 : total ? Math.min(95, Math.round(((done + failed) / total) * 100)) : 0;
+  // ไม่มีสถานะรายเรื่อง (API จริง) บอกขั้นที่กำลังทำแทน
+  const stepNote = !job.done && step && job.items.length === 0 ? ` · ขั้น${stepName(step)}` : "";
 
   return (
     <section aria-label="ความคืบหน้าการนำเข้า" className="fade-in flex flex-col gap-3 border-t border-border pt-4">
       <p role="status" className="flex items-center gap-2 text-lg font-medium">
-        {job.done ? <Icon name="circleCheck" /> : <Spinner />}
+        {job.done ? <Icon name={job.error ? "circleX" : "circleCheck"} className={job.error ? "text-u1" : undefined} /> : <Spinner />}
         {job.done
           ? `นำเข้าแล้ว ${done} เรื่อง${job.skipped.length ? ` · ข้าม ${job.skipped.length} เรื่อง` : ""}${failed ? ` · รอวิเคราะห์ ${failed} เรื่อง` : ""}`
-          : `วิเคราะห์แล้ว ${done} จาก ${total} เรื่อง`}
+          : `วิเคราะห์แล้ว ${done} จาก ${total} เรื่อง${stepNote}`}
       </p>
+      {job.error && (
+        <p role="alert" className="flex items-start gap-2 text-lg text-u1">
+          <Icon name="octagonAlert" className="mt-1" />
+          {job.error}
+        </p>
+      )}
       <div
         role="progressbar"
         aria-label={`ความคืบหน้า ${job.fileName}`}
@@ -284,7 +291,7 @@ function JobProgress({ job }: { job: ImportJob }) {
         <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${pct}%` }} />
       </div>
 
-      {total > 0 && (
+      {job.items.length > 0 && (
         <ol className="flex max-h-64 flex-col gap-1 overflow-y-auto text-base">
           {job.items.map((item) => (
             <li key={item.complaintId} className="flex min-h-9 items-center gap-2">
@@ -311,10 +318,14 @@ function JobProgress({ job }: { job: ImportJob }) {
             {job.skipped.map((s, i) => (
               <li key={`${s.index}-${i}`} className="flex items-start gap-2">
                 <Icon name="circleSlash" className="mt-1 text-muted-foreground" />
-                <span>
-                  <span className="font-medium tabular-nums">{s.id ?? `รายการที่ ${s.index + 1}`}</span>{" "}
-                  {s.missing.map((m) => (FIELD_TH[m] ? `ขาด${FIELD_TH[m]} (${m})` : m)).join(", ")}
-                </span>
+                {s.message ? (
+                  <span>{s.message}</span>
+                ) : (
+                  <span>
+                    <span className="font-medium tabular-nums">{s.id ?? `รายการที่ ${s.index + 1}`}</span>{" "}
+                    {s.missing.map((m) => (FIELD_TH[m] ? `ขาด${FIELD_TH[m]} (${m})` : m)).join(", ")}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

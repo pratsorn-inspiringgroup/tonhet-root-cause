@@ -21,9 +21,10 @@ const FIELD_TH: Record<string, string> = {
   reportedAt: "เวลาที่แจ้ง",
 };
 const MAX_BYTES = 900_000; // Server Action รับได้ราว 1 MB
-const POLL_MS = 700;
+const POLL_MS = 1_000; // สัญญา API ให้ถามความคืบหน้าทุก 1 วินาที
 
-type Upload = { name: string; rows: unknown };
+/** ข้อความทั้งไฟล์ ไม่ parse ที่หน้าเว็บ ฝั่งที่รับเป็นคนบอกว่าผิดตรงไหน */
+type Upload = { name: string; content: string };
 
 export function IntakePanel({ sources }: { sources: ImportSource[] }) {
   const router = useRouter();
@@ -40,22 +41,29 @@ export function IntakePanel({ sources }: { sources: ImportSource[] }) {
   const running = !!job && !job.done;
   const busy = pending || running;
 
-  // ถามความคืบหน้าทุก 0.7 วินาทีจนเสร็จ และรีเฟรชรายการใบงานทุกครั้งที่มีเรื่องวิเคราะห์เสร็จเพิ่ม
+  // ถามความคืบหน้าทุก 1 วินาทีจนเสร็จ และรีเฟรชรายการใบงานทุกครั้งที่มีเรื่องวิเคราะห์เสร็จเพิ่ม
   useEffect(() => {
-    if (!job || job.done) return;
+    const jobId = job?.id;
+    if (!job || job.done || !jobId) return;
     const t = setInterval(async () => {
-      const res = await importJobAction(job.id);
+      const res = await importJobAction(jobId);
       if (!res.ok) {
         setError(res.message);
         return;
       }
-      if (!res.data) return;
-      const done = res.data.items.filter((i) => i.status === "done").length;
-      if (done !== doneCount.current || res.data.done) {
-        doneCount.current = done;
+      const next = res.data;
+      if (!next) {
+        // งานหายจากเซิร์ฟเวอร์ (เช่น รีสตาร์ต): หยุดถาม แล้วโหลดรายการใบงานล่าสุด
+        setJob((prev) => prev && { ...prev, done: true });
+        router.refresh();
+        return;
+      }
+      if (next.progress.done !== doneCount.current || next.done) {
+        doneCount.current = next.progress.done;
         router.refresh();
       }
-      setJob(res.data);
+      // ชื่อไฟล์และเรื่องที่ข้ามรู้ตั้งแต่ตอนเริ่ม API จริงไม่ส่งซ้ำตอนถามความคืบหน้า
+      setJob((prev) => prev && { ...next, fileName: prev.fileName, skipped: prev.skipped });
     }, POLL_MS);
     return () => clearInterval(t);
   }, [job, router]);
@@ -83,11 +91,11 @@ export function IntakePanel({ sources }: { sources: ImportSource[] }) {
       return;
     }
     try {
-      setUpload({ name: file.name, rows: JSON.parse(await file.text()) });
+      setUpload({ name: file.name, content: await file.text() });
       setChoice("upload");
     } catch {
       setUpload(null);
-      setError(`อ่านไฟล์ ${file.name} ไม่ได้ ไฟล์ต้องเป็น JSON ที่ถูกต้อง ตรวจวงเล็บและเครื่องหมายจุลภาค`);
+      setError(`อ่านไฟล์ ${file.name} จากเครื่องไม่ได้ ลองเลือกไฟล์ใหม่`);
     }
   };
 
@@ -97,14 +105,18 @@ export function IntakePanel({ sources }: { sources: ImportSource[] }) {
         setError("ยังไม่ได้เลือกไฟล์จากเครื่อง");
         return;
       }
-      begin(() => startImportAction({ fileName: upload.name, complaints: upload.rows }));
+      begin(() => startImportAction({ fileName: upload.name, content: upload.content }));
     } else {
       begin(() => startImportAction({ sourceId: choice }));
     }
   };
 
   const options = [
-    ...sources.map((s) => ({ id: s.id, title: s.fileName, meta: `${s.count} เรื่อง · ${s.note}` })),
+    ...sources.map((s) => ({
+      id: s.id,
+      title: s.fileName,
+      meta: [s.count === null ? "อ่านไฟล์ไม่ได้" : `${s.count} เรื่อง`, s.note].filter(Boolean).join(" · "),
+    })),
     ...(upload ? [{ id: "upload", title: upload.name, meta: "ไฟล์จากเครื่อง" }] : []),
   ];
 

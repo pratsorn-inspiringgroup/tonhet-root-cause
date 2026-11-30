@@ -112,9 +112,10 @@ export function ReviewBadge({ status }: { status: ReviewStatus }) {
   );
 }
 
-export function LanguageBadge({ code }: { code?: string }) {
+/** ป้ายภาษาของเรื่อง ปกติไม่แสดงภาษาไทย showThai = แสดงทุกภาษา (ใช้คู่กับป้าย "ให้เจ้าหน้าที่ตรวจ") */
+export function LanguageBadge({ code, showThai = false }: { code?: string; showThai?: boolean }) {
   const name = languageName(code);
-  if (!name || code === "th") return null;
+  if (!name || (code === "th" && !showThai)) return null;
   return (
     <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-info-tint px-2 text-base font-semibold whitespace-nowrap text-info">
       <Icon name="languages" className="size-4" />

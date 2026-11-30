@@ -123,7 +123,7 @@ export function CauseSection({ d }: { d: TicketDetail }) {
         {d.links.map((link) => {
           const isCause = link.causeTicketId === id;
           return (
-            <article key={link.id} aria-label={`ความเชื่อมโยงต้นเหตุ ${link.id}`} className="flex flex-col gap-5">
+            <article key={link.id} data-read="" aria-label={`ความเชื่อมโยงต้นเหตุ ${link.id}`} className="flex flex-col gap-5">
               <ol className="flex flex-col">
                 <ChainStep n={1} title="ต้นเหตุ" icon="link">
                   <TicketChip t={refOf(link.causeTicketId)} current={isCause} />
@@ -177,7 +177,7 @@ function ImpactItem({ item, d }: { item: Impact; d: TicketDetail }) {
   const escalate = item.category === "people" && item.likelihood === "สูง" && item.within === "24 ชม.";
   const existing = item.existingTicketId ? d.related[item.existingTicketId] : undefined;
   return (
-    <li className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0">
+    <li data-read="" className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0">
       <p className="text-xl font-semibold text-pretty">{item.effect}</p>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
         <Tag tone={item.category === "people" ? "danger" : "brand"} icon={item.category === "people" ? "users" : undefined}>
@@ -356,14 +356,24 @@ export function FixSection({ d }: { d: TicketDetail }) {
 function ComplaintItem({ c }: { c: Complaint }) {
   const foreign = c.lang && c.lang !== "th";
   return (
-    <li id={c.id} className="flex scroll-mt-6 flex-col gap-2 py-4 first:pt-0 last:pb-0 target:bg-brand-tint">
+    <li id={c.id} data-read="" className="flex scroll-mt-6 flex-col gap-2 py-4 first:pt-0 last:pb-0 target:bg-brand-tint">
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
         <ChannelLabel channel={c.channel} className="font-semibold text-foreground" />
         <time dateTime={c.reportedAt} title={dateTime(c.reportedAt)}>
           {relativeTime(c.reportedAt)}
         </time>
         <span className="tabular-nums">{c.id}</span>
-        <LanguageBadge code={c.lang} />
+        {c.needsHumanCheck ? (
+          // AI ขอให้คนตรวจ: แสดงคู่กับภาษาของเรื่องเสมอ (รวมภาษาไทย) ให้รู้ว่าต้องหาคนอ่านภาษาไหน
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Tag tone="warning" icon="eye" className="font-semibold">
+              ให้เจ้าหน้าที่ตรวจ
+            </Tag>
+            <LanguageBadge code={c.lang} showThai />
+          </span>
+        ) : (
+          <LanguageBadge code={c.lang} />
+        )}
         {c.classification && <UrgencyBadge level={c.classification.urgency} className="h-8 text-base" />}
       </p>
 

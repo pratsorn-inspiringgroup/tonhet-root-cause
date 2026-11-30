@@ -6,11 +6,11 @@ import { Icon, type IconName } from "./ui/icon";
 // ป้ายที่ใช้บอกความหมาย: ทุกป้ายมี ไอคอน (รูปทรงต่างกัน) + ตัวเลขหรือคำ ไม่ใช้สีอย่างเดียว
 // เปิดจอขาวดำแล้วยังแยกได้จากรูปทรงไอคอน ตัวเลข และคำ
 
-const URGENCY_STYLE: Record<Urgency, { icon: IconName; className: string }> = {
-  1: { icon: "octagonAlert", className: "text-u1 bg-u1/10 ring-u1/35" },
-  2: { icon: "triangleAlert", className: "text-u2 bg-u2/10 ring-u2/35" },
-  3: { icon: "circleDot", className: "text-u3 bg-u3/8 ring-u3/30" },
-  4: { icon: "circleMinus", className: "text-u4 bg-u4/8 ring-u4/30" },
+const URGENCY_STYLE: Record<Urgency, { icon: IconName; className: string; tint: string }> = {
+  1: { icon: "octagonAlert", className: "text-u1 ring-u1/35", tint: "bg-u1/10" },
+  2: { icon: "triangleAlert", className: "text-u2 ring-u2/35", tint: "bg-u2/10" },
+  3: { icon: "circleDot", className: "text-u3 ring-u3/30", tint: "bg-u3/8" },
+  4: { icon: "circleMinus", className: "text-u4 ring-u4/30", tint: "bg-u4/8" },
 };
 
 export function UrgencyBadge({ level, onBrand = false, className }: { level: Urgency; onBrand?: boolean; className?: string }) {
@@ -20,7 +20,7 @@ export function UrgencyBadge({ level, onBrand = false, className }: { level: Urg
       className={cn(
         "inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-lg font-semibold whitespace-nowrap ring-1 ring-inset",
         s.className,
-        onBrand && "bg-background",
+        onBrand ? "bg-background" : s.tint,
         className,
       )}
     >

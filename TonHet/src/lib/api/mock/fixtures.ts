@@ -307,6 +307,11 @@ export function buildBase(): MockBase {
     },
   ];
 
+  const l01Fix = {
+    work: "เพิ่มรอบเก็บขยะข้างตลาดเช้าเป็นวันละ 2 รอบ และตั้งถังขยะมีฝาปิด 4 ใบ",
+    team: "ฝ่ายรักษาความสะอาดและสวนสาธารณะ",
+  };
+
   const links: CauseLink[] = [
     {
       id: "L-01",
@@ -319,10 +324,7 @@ export function buildBase(): MockBase {
         { complaintId: "M-06", channel: "phone", reportedAt: tickets[2].complaints[0].reportedAt },
       ],
       confidence: "สูง",
-      fix: {
-        work: "เพิ่มรอบเก็บขยะข้างตลาดเช้าเป็นวันละ 2 รอบ และตั้งถังขยะมีฝาปิด 4 ใบ",
-        team: "ฝ่ายรักษาความสะอาดและสวนสาธารณะ",
-      },
+      fix: l01Fix,
       review: { status: "pending" },
       evidenceCheck: { kept: 3, dropped: 1 },
     },
@@ -457,22 +459,22 @@ export function buildBase(): MockBase {
 
   const fixes: MockBase["fixes"] = {
     "T-01": {
-      work: links[0].fix.work,
-      team: links[0].fix.team,
+      work: l01Fix.work,
+      team: l01Fix.team,
       reason: "แก้ที่ต้นเหตุครั้งเดียวปิดได้ 3 ใบงาน แทนการไล่จับสุนัขและดับกลิ่นทีละครั้ง",
       priority: "ด่วน",
       linkId: "L-01",
     },
     "T-02": {
-      work: links[0].fix.work,
-      team: links[0].fix.team,
+      work: l01Fix.work,
+      team: l01Fix.team,
       reason: "สุนัขจรมาเพราะกองขยะ แก้ที่ใบงานต้นเหตุ T-01",
       priority: "ด่วน",
       linkId: "L-01",
     },
     "T-03": {
-      work: links[0].fix.work,
-      team: links[0].fix.team,
+      work: l01Fix.work,
+      team: l01Fix.team,
       reason: "กลิ่นมาจากกองขยะ แก้ที่ใบงานต้นเหตุ T-01",
       priority: "ตามคิว",
       linkId: "L-01",

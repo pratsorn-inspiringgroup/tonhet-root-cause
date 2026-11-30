@@ -50,7 +50,8 @@ export interface Complaint extends ComplaintInput {
   mergeReason?: string;
 }
 
-export type TicketStatus = "analyzed" | "pending" | "failed";
+/** pending/failed บนจอ = "รอวิเคราะห์", running = "กำลังวิเคราะห์" */
+export type TicketStatus = "analyzed" | "pending" | "running" | "failed";
 
 export interface Ticket {
   id: string;
@@ -101,7 +102,8 @@ export interface CauseLink {
   cause: string;
   evidence: Evidence[];
   confidence: Level;
-  fix: { work: string; team: string };
+  /** null = ขั้นเสนองานแก้ยังไม่เสร็จหรือล้มเหลว */
+  fix: { work: string; team: string } | null;
   review: { status: ReviewStatus; at?: string };
   /** จำนวนหลักฐานที่ผ่าน / ถูกตัดตอนโค้ดเช็ก */
   evidenceCheck: { kept: number; dropped: number };
@@ -119,6 +121,8 @@ export interface Impact {
   likelihood: Level;
   reason: string;
   evidence: string[];
+  /** true = ติดป้าย "AI คาดการณ์" ถ้าไม่มี ใช้ status "อาจลามต่อ" แทน */
+  aiPredicted?: boolean;
 }
 
 export type ImpactResult = { kind: "items"; items: Impact[] } | { kind: "insufficient" };
@@ -193,26 +197,36 @@ export interface Overview {
 export interface ImportSource {
   id: string;
   fileName: string;
-  count: number;
-  note: string;
+  /** null = อ่านไฟล์ไม่ได้ */
+  count: number | null;
+  note?: string;
 }
 
-export type ImportRequest = { sourceId: string } | { fileName: string; complaints: unknown };
+/** อัปโหลด: content คือข้อความทั้งไฟล์ ไม่ parse ที่หน้าเว็บ ฝั่งที่รับเป็นคนบอกว่าผิดตรงไหน */
+export type ImportRequest = { sourceId: string } | { fileName: string; content: string };
 
 export interface ImportSkip {
   index: number;
   id?: string;
   missing: string[];
+  /** ข้อความภาษาคนจากต้นทาง ถ้ามีให้แสดงแทนรายการฟิลด์ที่ขาด */
+  message?: string;
 }
 
 export type ImportItemStatus = "waiting" | "running" | "done" | "failed";
 
 export interface ImportJob {
-  id: string;
+  /** null = ไม่มีเรื่องที่ต้องวิเคราะห์ จึงไม่ได้เริ่มงาน */
+  id: string | null;
   fileName: string;
+  /** นับเป็นเรื่อง step = ขั้นที่กำลังทำ */
+  progress: { total: number; done: number; failed: number; step?: PipelineStepId };
+  /** สถานะรายเรื่อง ว่างได้ (API จริงส่งเฉพาะยอดรวมใน progress) */
   items: { complaintId: string; status: ImportItemStatus; step?: PipelineStepId; error?: string }[];
   skipped: ImportSkip[];
   done: boolean;
+  /** ข้อความเมื่องานวิเคราะห์ล้มทั้งงาน */
+  error?: string;
   startedAt: string;
   finishedAt?: string;
 }

@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { isMockMode } from "@/lib/api";
 import { DisplaySettings } from "./display-settings";
-import { NavLinks } from "./nav-links";
+import { NavLinks, NavList } from "./nav-links";
 import { Icon } from "./ui/icon";
 
 // แถบข้างแบบลอย (floating sidebar): ตัวตนของระบบ เมนู ตั้งค่าการแสดงผล และป้ายข้อมูลจำลองที่ต้องเห็นทุกหน้า
@@ -43,7 +43,9 @@ export function AppSidebar() {
       </div>
 
       <nav aria-label="หน้า" className="flex flex-col gap-1">
-        <NavLinks />
+        <Suspense fallback={<NavList pathname={null} />}>
+          <NavLinks />
+        </Suspense>
       </nav>
 
       <section aria-labelledby="display-heading" className="flex flex-col gap-1 max-lg:hidden">

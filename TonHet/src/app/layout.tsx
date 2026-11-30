@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { InlineScript } from "@/components/inline-script";
 import { AppSidebar } from "@/components/app-sidebar";
 import { InputModality } from "@/components/input-modality";
+import { MapsProvider } from "@/components/maps-provider";
 import { SWRegister } from "@/components/sw-register";
 import { DISPLAY_INIT_SCRIPT } from "@/lib/display";
 import "./globals.css";
@@ -30,20 +32,20 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="th" className={plex.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: DISPLAY_INIT_SCRIPT }} />
-      </head>
       <body className="min-h-dvh bg-background text-lg text-foreground antialiased">
+        <InlineScript html={DISPLAY_INIT_SCRIPT} />
         <a
           href="#main"
           className="sr-only z-50 rounded-lg bg-ink px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           ข้ามไปเนื้อหาหลัก
         </a>
-        <AppSidebar />
-        <main id="main" tabIndex={-1} className="min-w-0 px-4 py-4 outline-none lg:py-3 lg:pr-4 lg:pl-[19.75rem]">
-          {children}
-        </main>
+        <MapsProvider>
+          <AppSidebar />
+          <main id="main" tabIndex={-1} className="min-w-0 px-4 py-4 outline-none lg:py-3 lg:pr-4 lg:pl-[19.75rem]">
+            {children}
+          </main>
+        </MapsProvider>
         <InputModality />
         <SWRegister />
       </body>

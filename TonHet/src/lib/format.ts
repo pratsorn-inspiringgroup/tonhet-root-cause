@@ -24,6 +24,7 @@ export function num(n: number): string {
 }
 
 export function seconds(ms: number): string {
+  if (ms < 100) return "ไม่ถึง 0.1 วินาที";
   return `${(ms / 1000).toLocaleString("th-TH", { maximumFractionDigits: 1 })} วินาที`;
 }
 

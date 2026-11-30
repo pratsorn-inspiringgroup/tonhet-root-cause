@@ -1,10 +1,174 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", Tahoma, sans-serif;
+/*
+  สีทั้งระบบแตกจากสีแบรนด์เดียว: เขียวป่า oklch(0.43 0.087 156) (งานเขต งานกลางแจ้ง งานบริการสาธารณะ)
+  สีระดับความเร่งด่วนใช้ชุดที่คนตาบอดสีแยกได้ (แดงส้ม / เหลืองอำพัน / น้ำเงิน / เทา ตามแนว Okabe-Ito)
+  และทุกป้ายมีไอคอนรูปทรงต่างกัน + ตัวเลข + คำเสมอ ตัวอักษรทุกสีผ่าน WCAG AA บนพื้นขาว
+*/
+:root {
+  --brand-h: 156;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.015 var(--brand-h));
+  --ink: oklch(0.2 0.015 var(--brand-h));
+  --muted: oklch(0.962 0.006 var(--brand-h));
+  --muted-foreground: oklch(0.43 0.012 var(--brand-h));
+  --border: oklch(0.9 0.006 var(--brand-h));
+  --border-strong: oklch(0.8 0.008 var(--brand-h));
+  --input: oklch(0.6 0.01 var(--brand-h));
+  --ring: oklch(0.2 0.015 var(--brand-h));
+
+  --brand: oklch(0.43 0.087 var(--brand-h));
+  --brand-hover: oklch(0.38 0.085 var(--brand-h));
+  --brand-foreground: oklch(0.985 0.008 var(--brand-h));
+  --brand-soft-foreground: oklch(0.88 0.04 var(--brand-h));
+  --brand-tint: oklch(0.96 0.03 var(--brand-h));
+  --brand-glyph: oklch(0.82 0.11 158);
+
+  --u1: oklch(0.5 0.17 35);
+  --u2: oklch(0.5 0.11 70);
+  --u3: oklch(0.47 0.13 252);
+  --u4: oklch(0.46 0.012 var(--brand-h));
 }
 
-html,
-body {
-  height: 100%;
+@theme inline {
+  --font-sans: var(--font-plex), "Noto Sans Thai", system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft-foreground: var(--brand-soft-foreground);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-glyph: var(--brand-glyph);
+  --color-u1: var(--u1);
+  --color-u2: var(--u2);
+  --color-u3: var(--u3);
+  --color-u4: var(--u4);
+
+  --shadow-card: 0 1px 2px oklch(0.2 0.02 var(--brand-h) / 0.08), 0 2px 6px oklch(0.2 0.02 var(--brand-h) / 0.06);
+  --shadow-float: 0 4px 14px oklch(0.2 0.02 var(--brand-h) / 0.16), 0 1px 2px oklch(0.2 0.02 var(--brand-h) / 0.08);
+}
+
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    /* แถบด้านบนต้องไม่บังสิ่งที่ถูก focus เวลากดลิงก์ในหน้า */
+    scroll-padding-top: 1.5rem;
+  }
+  /* ตั้งค่าตัวอักษรใหญ่จากแถบข้าง (เก็บใน localStorage) */
+  html[data-text-size="large"] {
+    font-size: 112.5%;
+  }
+  /* โหมดทดสอบขาวดำ: ตรวจว่าแยกระดับได้โดยไม่ต้องดูสี */
+  html[data-grayscale="on"] {
+    filter: grayscale(1);
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ไม่มีกรอบ focus เมื่อกดด้วยเมาส์หรือนิ้ว กรอบขึ้นเฉพาะตอนใช้คีย์บอร์ด (ช่องพิมพ์ยังมีกรอบเสมอ) */
+html:not([data-input="keyboard"])
+  :is(button, a, summary, [role="tab"], [role="button"], [role="radio"], [role="checkbox"]):focus {
+  outline: none;
+}
+
+/* ---------- Motion (ทุกอันปิดเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว) ---------- */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.page-in {
+  animation: page-in 300ms ease-out both;
+}
+.fade-in {
+  animation: fade-in 300ms ease-out both;
+}
+.pop {
+  animation: pop 200ms ease-out both;
+}
+
+/* <details> เปิดปิดแบบยืดความสูง */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 220ms ease-out,
+    content-visibility 220ms allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}
+
+/* Popover ของ ⓘ วางใต้ปุ่ม (anchor positioning) ถ้าเบราว์เซอร์ไม่รองรับจะขึ้นกลางจอ */
+.toggletip {
+  inset: auto;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin-top: 0.25rem;
+}
+.toggletip:popover-open {
+  animation: fade-in 150ms ease-out;
+}
+
+.dialog::backdrop {
+  background: oklch(0.2 0.015 var(--brand-h) / 0.45);
+}
+.dialog[open] {
+  animation: pop 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast: แท่งและจุดที่วาดด้วยพื้นหลังต้องยังมองเห็น */
+@media (forced-colors: active) {
+  .bg-foreground,
+  .bg-brand,
+  .bg-ink {
+    forced-color-adjust: none;
+  }
 }

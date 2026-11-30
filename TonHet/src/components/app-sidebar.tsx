@@ -12,8 +12,8 @@ async function ModeNotice() {
   await connection(); // อ่าน USE_MOCK ตอนมีคำขอ ไม่ฝังค่าไว้ตอน build
   if (!isMockMode()) return null;
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-ink px-3 py-2 text-base text-white">
-      <Icon name="flask" className="mt-1 text-brand-glyph" />
+    <p className="flex items-start gap-2 rounded-lg bg-warning-tint px-3 py-2 text-base text-u2-on">
+      <Icon name="flask" className="mt-1 text-u2" />
       <span>
         <span className="font-semibold">โหมดตัวอย่างหน้าเว็บ</span>
         <br />

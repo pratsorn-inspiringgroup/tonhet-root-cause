@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { CauseLink, Complaint, Impact, TicketDetail, TicketRef } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { dateTime, relativeTime } from "@/lib/format";
-import { CATEGORIES, URGENCY, categoryName } from "@/lib/reference";
-import { ChannelLabel, LanguageBadge, LevelMeter, ReviewBadge, Tag, UrgencyBadge } from "./badges";
+import { CATEGORIES, categoryName } from "@/lib/reference";
+import { ChannelLabel, LanguageBadge, LevelMeter, ReviewBadge, Tag, UrgencyBadge, UrgencyInline } from "./badges";
 import { EmptyState } from "./page-parts";
 import { ReviewButtons } from "./ticket-actions";
 import { Card, CardContent, CardHeader } from "./ui/card";
@@ -17,10 +17,7 @@ function TicketChip({ t, current }: { t: TicketRef | undefined; current: boolean
   if (!t) return null;
   const body = (
     <>
-      <span className="inline-flex items-center gap-1 font-semibold">
-        <span className="tabular-nums">{t.urgency}</span>
-        {URGENCY[t.urgency].label}
-      </span>
+      <UrgencyInline level={t.urgency} />
       <span className="text-muted-foreground">·</span>
       <span className="truncate">
         {CATEGORIES[t.category].name} <span className="text-muted-foreground">{t.address}</span>
@@ -50,13 +47,13 @@ function TicketChip({ t, current }: { t: TicketRef | undefined; current: boolean
 function ChainStep({ n, title, icon, last, children }: { n: number; title: string; icon: IconName; last?: boolean; children: React.ReactNode }) {
   return (
     <li className="relative flex gap-4 pb-5 last:pb-0">
-      {!last && <span aria-hidden className="absolute top-11 bottom-0 left-[1.125rem] w-px bg-border-strong" />}
-      <span className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-ink text-lg font-semibold text-white tabular-nums">
+      {!last && <span aria-hidden className="absolute top-11 bottom-0 left-[1.125rem] w-px bg-brand/30" />}
+      <span className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-brand text-lg font-semibold text-brand-foreground tabular-nums shadow-[0_0_0_4px_var(--background)]">
         {n}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
         <h3 className="flex items-center gap-2 text-lg font-semibold">
-          <Icon name={icon} className="text-muted-foreground" />
+          <Icon name={icon} className="text-brand" />
           {title}
         </h3>
         {children}
@@ -151,7 +148,7 @@ export function CauseSection({ d }: { d: TicketDetail }) {
                       {predicted.map((p) => (
                         <li key={p.effect} className="flex flex-wrap items-center gap-2">
                           {p.effect}
-                          <Tag>AI คาดการณ์</Tag>
+                          {(p.aiPredicted ?? true) && <Tag tone="info" icon="circleDashed">AI คาดการณ์</Tag>}
                         </li>
                       ))}
                     </ul>
@@ -183,18 +180,19 @@ function ImpactItem({ item, d }: { item: Impact; d: TicketDetail }) {
     <li className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0">
       <p className="text-xl font-semibold text-pretty">{item.effect}</p>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
-        <Tag icon={item.category === "people" ? "users" : undefined}>{categoryName(item.category)}</Tag>
+        <Tag tone={item.category === "people" ? "danger" : "brand"} icon={item.category === "people" ? "users" : undefined}>
+          {categoryName(item.category)}
+        </Tag>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <Icon name="clock" className="size-4" />
           ภายใน <span className="font-semibold text-foreground">{item.within}</span>
         </span>
         <LevelMeter label="โอกาส" level={item.likelihood} />
-        {(item.aiPredicted ?? item.status === "อาจลามต่อ") && <Tag>AI คาดการณ์</Tag>}
+        {(item.aiPredicted ?? item.status === "อาจลามต่อ") && <Tag tone="info" icon="circleDashed">AI คาดการณ์</Tag>}
         {escalate && (
-          <span className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-u1">
-            <Icon name="circleArrowUp" className="size-4" />
+          <Tag tone="danger" icon="circleArrowUp" className="font-semibold">
             ควรพิจารณาเลื่อนระดับ
-          </span>
+          </Tag>
         )}
       </p>
       <p className="text-lg leading-relaxed text-muted-foreground">{item.reason}</p>
@@ -285,7 +283,7 @@ export function FixSection({ d }: { d: TicketDetail }) {
                 <span className="flex flex-col items-end gap-1" aria-label={`แก้ครั้งเดียว ครอบคลุม ${covered} ใบงาน`}>
                   <span aria-hidden className="flex gap-1">
                     {Array.from({ length: covered }, (_, i) => (
-                      <span key={i} className="size-4 rounded-sm bg-ink" />
+                      <span key={i} className="size-4 rounded-sm bg-brand" />
                     ))}
                   </span>
                   <span className="text-base text-muted-foreground">
@@ -299,7 +297,7 @@ export function FixSection({ d }: { d: TicketDetail }) {
                 <Icon name="users" className="size-4" />
                 <span className="font-medium text-foreground">{fix.team}</span>
               </span>
-              <Tag>ลำดับ {fix.priority}</Tag>
+              <Tag tone={fix.priority === "ด่วนที่สุด" ? "danger" : fix.priority === "ด่วน" ? "warning" : "neutral"}>ลำดับ {fix.priority}</Tag>
             </p>
             <p className="text-lg leading-relaxed text-muted-foreground">{fix.reason}</p>
 
@@ -314,13 +312,17 @@ export function FixSection({ d }: { d: TicketDetail }) {
               <p
                 className={cn(
                   "pop flex items-center gap-2 self-start rounded-md px-3 py-2 text-lg font-medium",
-                  link.review.status === "confirmed" ? "bg-ink text-white" : "bg-muted",
+                  link.review.status === "confirmed"
+                    ? "bg-success-solid text-white"
+                    : link.review.status === "rejected"
+                      ? "bg-danger-tint text-u1"
+                      : "bg-warning-tint text-u2",
                 )}
                 key={link.review.status}
               >
                 {link.review.status === "confirmed" && (
                   <>
-                    <Icon name="circleCheck" className="text-brand-glyph" />
+                    <Icon name="circleCheck" />
                     พร้อมส่งทีม
                   </>
                 )}

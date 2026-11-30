@@ -23,9 +23,12 @@ export function PipelinePanel({
   model,
   analyzedAt,
   action,
+  complaints = 0,
 }: {
   steps: PipelineStep[];
   cost: Cost;
+  /** จำนวนเรื่องในใบงาน ใช้คิดค่า AI ต่อเรื่อง */
+  complaints?: number;
   links: CauseLink[];
   model?: string;
   analyzedAt?: string;
@@ -50,7 +53,13 @@ export function PipelinePanel({
                 <span
                   className={cn(
                     "relative z-10 grid size-7 shrink-0 place-items-center rounded-full bg-background",
-                    s.status === "failed" ? "text-u1" : s.status === "done" ? "text-foreground" : "text-muted-foreground",
+                    s.status === "failed"
+                      ? "text-u1"
+                      : s.status === "done"
+                        ? "text-success"
+                        : s.status === "running"
+                          ? "text-info"
+                          : "text-muted-foreground",
                   )}
                 >
                   {s.status === "running" ? <Spinner className="size-6" /> : <Icon name={st.icon} className="size-6" />}
@@ -60,7 +69,18 @@ export function PipelinePanel({
                     <span className="font-semibold">
                       <span className="tabular-nums">{i + 1}.</span> {def.name}
                     </span>
-                    <span className={cn("text-base", s.status === "failed" ? "font-medium text-u1" : "text-muted-foreground")}>
+                    <span
+                      className={cn(
+                        "text-base font-medium",
+                        s.status === "failed"
+                          ? "text-u1"
+                          : s.status === "done"
+                            ? "text-success"
+                            : s.status === "running"
+                              ? "text-info"
+                              : "text-muted-foreground",
+                      )}
+                    >
                       {st.word}
                     </span>
                     {!def.byAi && <span className="text-base text-muted-foreground">· ใช้โค้ด ไม่ใช้ AI</span>}
@@ -79,11 +99,15 @@ export function PipelinePanel({
         </ol>
 
         {links.length > 0 && (
-          <p className="flex items-center gap-1 border-t border-border pt-3 text-base">
-            <Icon name="circleCheck" className="size-4" />
-            หลักฐานผ่านการตรวจ <span className="font-semibold tabular-nums">{kept}</span>
-            <span className="text-muted-foreground">·</span>
-            ถูกตัด <span className="font-semibold tabular-nums">{dropped}</span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-base">
+            <span className="inline-flex items-center gap-1 text-success">
+              <Icon name="circleCheck" className="size-4" />
+              หลักฐานผ่าน <span className="font-semibold tabular-nums">{kept}</span>
+            </span>
+            <span className={cn("inline-flex items-center gap-1", dropped ? "text-u1" : "text-muted-foreground")}>
+              <Icon name="circleX" className="size-4" />
+              ถูกตัด <span className="font-semibold tabular-nums">{dropped}</span>
+            </span>
             <Toggletip label="การตรวจหลักฐาน">
               โค้ดตรวจว่ารหัสเรื่องที่ AI อ้างมีอยู่จริงและอยู่ในใบงานที่อ้าง ตัวที่ไม่มีจริงถูกตัดทิ้ง ถ้าตัดแล้วไม่เหลือหลักฐาน ความเชื่อมโยงนั้นจะไม่แสดง
             </Toggletip>
@@ -96,6 +120,16 @@ export function PipelinePanel({
             {cost.thb !== null ? `${baht(cost.thb)} · ` : ""}
             {num(cost.inputTokens + cost.outputTokens)} โทเคน
           </dd>
+          {complaints > 0 && (
+            <>
+              <dt className="text-muted-foreground">ค่า AI ต่อเรื่อง</dt>
+              <dd className="font-medium tabular-nums">
+                {cost.thb !== null
+                  ? baht(cost.thb / complaints)
+                  : `${num(Math.round((cost.inputTokens + cost.outputTokens) / complaints))} โทเคน (ยังไม่ได้ตั้งราคา)`}
+              </dd>
+            </>
+          )}
           {model && (
             <>
               <dt className="text-muted-foreground">โมเดล</dt>

@@ -1,12 +1,15 @@
 import "server-only";
 import type { AnalysisStore, Complaint, ComplaintInput, ImportProgressResponse, StepLog } from "@/shared/types";
 import { AiError, resolveModel } from "./ai";
+import { analyzeTickets } from "./analyze";
 import { MAX_CONCURRENCY } from "./config";
 import { loadReference } from "./data";
 import { HttpError } from "./http";
 import { classify } from "./pipeline/classify";
+import { duplicateCandidates, pairComponents } from "./pipeline/retrieve";
+import { verifyPairs } from "./pipeline/verify";
 import { readBaseline, readStore, saveBaseline, updateStore } from "./store";
-import { detachNonComplaints, openSingletonTickets } from "./tickets";
+import { applyMergeDecisions, detachNonComplaints, openSingletonTickets } from "./tickets";
 import { mapLimit, nowIso } from "./util";
 
 // ตัวรันงานเบื้องหลัง (TASKS B1.7): ทีละ 1 งาน วิเคราะห์พร้อมกันไม่เกิน 4 เรื่อง นับความคืบหน้าทีละเรื่อง
@@ -90,12 +93,65 @@ async function classifyOne(c: Complaint, job: Job): Promise<void> {
   }
 }
 
-/** ขั้นหลังจัดหมวด: จัดเรื่องเข้าใบงาน (ขั้น 2-6 ต่อที่นี่) */
-async function afterClassify(complaintIds: string[]): Promise<void> {
+/** ขั้น 2-3: ค้นเรื่องที่อาจซ้ำ (โค้ด) แล้วให้ AI ตรวจ คืนรหัสใบงานที่เปลี่ยน (FR2.2, FR2.3, FR2.7) */
+async function dedupe(newIds: string[]): Promise<Set<string>> {
+  const ref = await loadReference();
+  const changed = new Set<string>();
+
+  // เปิดใบงานให้เรื่องใหม่ก่อน แล้วค่อยรวมตามผลตรวจ
   await updateStore((s: AnalysisStore) => {
     detachNonComplaints(s);
-    openSingletonTickets(s, complaintIds);
+    for (const tid of openSingletonTickets(s, newIds)) changed.add(tid);
+    for (const c of s.complaints) if (newIds.includes(c.id) && c.ticketId) changed.add(c.ticketId);
   });
+
+  const t0 = Date.now();
+  const snap = await readStore();
+  const pairs = duplicateCandidates(snap, ref, newIds);
+  const retrieveMs = Date.now() - t0;
+  const activeNew = snap.complaints.filter((c) => newIds.includes(c.id) && c.classification?.isComplaint);
+  await updateStore((s) => {
+    for (const c of activeNew) {
+      const n = pairs.filter((p) => p.includes(c.id)).length;
+      const resultTh =
+        typeof c.lat !== "number" || typeof c.lng !== "number"
+          ? "เรื่องนี้ไม่มีพิกัด จึงไม่ตรวจเรื่องซ้ำ"
+          : n
+            ? `พบเรื่องใกล้เคียงที่อาจซ้ำ ${n} เรื่อง (หมวดเดียวกัน ไม่เกิน ${ref.duplicateRule.maxMeters} ม. ภายใน ${ref.duplicateRule.maxHours} ชม.) ส่งให้ AI ตรวจ`
+            : "ไม่พบเรื่องใกล้เคียงที่อาจซ้ำ";
+      s.steps.push({ step: "retrieve", ticketId: c.ticketId, complaintId: c.id, ms: retrieveMs, inputTokens: null, outputTokens: null, resultTh, error: null });
+    }
+  });
+
+  await mapLimit(pairComponents(pairs), MAX_CONCURRENCY, async (group) => {
+    try {
+      const { decisions, usage } = await verifyPairs(group, snap.complaints);
+      await updateStore((s) => {
+        for (const tid of applyMergeDecisions(s, decisions)) changed.add(tid);
+        const same = decisions.filter((d) => d.sameProblem).length;
+        const tid = s.complaints.find((c) => c.id === group[0][0])?.ticketId ?? null;
+        s.steps.push({ step: "verify", ticketId: tid, complaintId: null, ms: usage.ms, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, resultTh: `ตรวจ ${decisions.length} คู่ เป็นปัญหาเดียวกัน ${same} คู่ ไม่ใช่ ${decisions.length - same} คู่`, error: null });
+      });
+    } catch (e) {
+      const code = e instanceof AiError ? e.code : "AI_UNAVAILABLE";
+      console.error("[verify]", code, e instanceof AiError ? (e.detail ?? "") : e);
+      const u = e instanceof AiError ? e.usage : null;
+      await updateStore((s) => {
+        const tids = new Set(group.flat().map((cid) => s.complaints.find((c) => c.id === cid)?.ticketId).filter((x): x is string => Boolean(x)));
+        for (const t of s.tickets) if (tids.has(t.id) && t.complaintIds.some((id) => newIds.includes(id))) t.error = code;
+        s.steps.push({ step: "verify", ticketId: [...tids][0] ?? null, complaintId: null, ms: u?.ms ?? 0, inputTokens: u?.inputTokens ?? null, outputTokens: u?.outputTokens ?? null, resultTh: "AI ไม่ตอบ ยังไม่ได้รวมเรื่องซ้ำ", error: code });
+      });
+    }
+  });
+
+  const final = await readStore();
+  return new Set([...changed].filter((id) => final.tickets.some((t) => t.id === id)));
+}
+
+/** ขั้นหลังจัดหมวด: รวมเรื่องซ้ำ แล้วหาต้นเหตุ ถ้ายังไม่แก้ เสนองานแก้ เฉพาะใบงานที่เปลี่ยน (FR2.7) */
+async function afterClassify(complaintIds: string[]): Promise<void> {
+  const changed = await dedupe(complaintIds);
+  await analyzeTickets(changed);
 }
 
 async function runJob(job: Job, complaintIds: string[]): Promise<void> {

@@ -1,5 +1,5 @@
 import "server-only";
-import type { AnalysisStore, Complaint, Ticket } from "@/shared/types";
+import type { AnalysisStore, Complaint, MergeDecision, Ticket } from "@/shared/types";
 import { centroid, channelCounts, nextId } from "./util";
 
 // สร้างและอัปเดตใบงานจากเรื่องที่จัดหมวดแล้ว
@@ -59,6 +59,58 @@ export function detachNonComplaints(s: AnalysisStore): void {
     }
   }
   s.tickets = s.tickets.filter((t) => t.complaintIds.length > 0);
+}
+
+/** เปลี่ยนรหัสใบงานที่ถูกรวมไปในทุกที่ที่อ้างถึง */
+function remapTicketId(s: AnalysisStore, from: string, to: string): void {
+  for (const l of s.links) {
+    if (l.causeTicketId === from) l.causeTicketId = to;
+    l.effectTicketIds = [...new Set(l.effectTicketIds.map((e) => (e === from ? to : e)))];
+  }
+  s.links = s.links.filter((l) => !l.effectTicketIds.includes(l.causeTicketId));
+  for (const t of s.tickets) {
+    if (t.impact?.kind === "items") {
+      for (const it of t.impact.items) if (it.status === "ลามไปแล้ว" && it.existingTicketId === from) it.existingTicketId = to;
+    }
+  }
+  for (const st of s.steps) if (st.ticketId === from) st.ticketId = to;
+}
+
+const idNum = (id: string) => Number(id.replace(/\D/g, "")) || 0;
+
+/**
+ * รวมใบงานตามผลตรวจเรื่องซ้ำ (FR2.3): คู่ที่ sameProblem = true ย้ายเรื่องไปใบงานที่เปิดก่อน
+ * เก็บเหตุผลทุกคู่ไว้ในใบงานที่เกี่ยวข้อง คืนรหัสใบงานที่เปลี่ยน
+ */
+export function applyMergeDecisions(s: AnalysisStore, decisions: MergeDecision[]): Set<string> {
+  const changed = new Set<string>();
+  const ticketOf = (cid: string) => s.complaints.find((c) => c.id === cid)?.ticketId ?? null;
+
+  for (const d of decisions) {
+    const ta = ticketOf(d.pair[0]);
+    const tb = ticketOf(d.pair[1]);
+    if (!ta || !tb) continue;
+    if (d.sameProblem && ta !== tb) {
+      const [keepId, dropId] = idNum(ta) <= idNum(tb) ? [ta, tb] : [tb, ta];
+      const keep = s.tickets.find((t) => t.id === keepId)!;
+      const drop = s.tickets.find((t) => t.id === dropId)!;
+      keep.complaintIds = [...keep.complaintIds, ...drop.complaintIds];
+      keep.mergeDecisions = [...keep.mergeDecisions, ...drop.mergeDecisions];
+      for (const c of s.complaints) if (c.ticketId === dropId) c.ticketId = keepId;
+      s.tickets = s.tickets.filter((t) => t.id !== dropId);
+      remapTicketId(s, dropId, keepId);
+      changed.delete(dropId);
+      changed.add(keepId);
+    }
+    const now = [ticketOf(d.pair[0]), ticketOf(d.pair[1])];
+    for (const tid of new Set(now)) {
+      const t = s.tickets.find((x) => x.id === tid);
+      if (t && !t.mergeDecisions.some((m) => m.pair.join("|") === d.pair.join("|"))) t.mergeDecisions.push(d);
+      if (tid) changed.add(tid);
+    }
+  }
+  for (const t of s.tickets) if (changed.has(t.id)) refreshTicket(t, s.complaints);
+  return changed;
 }
 
 /** เรียงตามระดับจากเร่งด่วนมากไปน้อย แล้วตามจำนวนผู้แจ้งจากมากไปน้อย (api.md GET /api/tickets) */

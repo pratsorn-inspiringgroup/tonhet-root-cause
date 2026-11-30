@@ -1,20 +1,20 @@
 // โหมดการแสดงผลที่ผู้ใช้เลือกเอง (ค่าเริ่มต้นปิดทั้งหมด = หน้าเว็บสีเต็มตามปกติ)
 // ใช้ร่วมกันระหว่างสคริปต์ก่อนวาดหน้าใน layout และปุ่มตั้งค่าในแถบข้าง
 
-export type DisplayKey = "textSize" | "contrast" | "grayscale";
+export type DisplayKey = "textSize" | "frame" | "grayscale";
 
 /** ชื่อ data-* บน <html> ตามที่ CSS ใช้ */
 export const DISPLAY_ATTR: Record<DisplayKey, string> = {
   textSize: "data-text-size",
-  contrast: "data-contrast",
+  frame: "data-frame",
   grayscale: "data-grayscale",
 };
 
-export const DISPLAY_ON: Record<DisplayKey, string> = { textSize: "large", contrast: "high", grayscale: "on" };
+export const DISPLAY_ON: Record<DisplayKey, string> = { textSize: "large", frame: "on", grayscale: "on" };
 
 export const DISPLAY_KEYS: Record<DisplayKey, string> = {
   textSize: "tonhet:text-size",
-  contrast: "tonhet:contrast",
+  frame: "tonhet:frame",
   grayscale: "tonhet:grayscale",
 };
 

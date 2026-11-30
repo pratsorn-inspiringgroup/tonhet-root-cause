@@ -61,24 +61,35 @@ export function BrandTab({
   variant?: "tab" | "jump";
   children: ReactNode;
 }) {
-  const jump = variant === "jump";
+  const base =
+    "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-lg whitespace-nowrap transition-colors";
+  // ลิงก์ในหน้าใช้ <a> ธรรมดา ให้เบราว์เซอร์เลื่อนไปที่ #id เอง (Link ที่ scroll={false} จะไม่เลื่อน)
+  if (variant === "jump") {
+    return (
+      <a
+        href={href}
+        className={cn(
+          base,
+          "bg-white/10 font-medium text-brand-foreground ring-1 ring-white/25 ring-inset hover:bg-white/20",
+        )}
+      >
+        <Icon name="arrowDown" className="size-[1.1em] text-brand-glyph" />
+        {children}
+      </a>
+    );
+  }
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       scroll={false}
       className={cn(
-        "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-lg whitespace-nowrap transition-colors",
-        jump
-          ? "bg-white/10 font-medium text-brand-foreground ring-1 ring-white/25 ring-inset hover:bg-white/20"
-          : "hover:bg-white/12",
-        !jump && (active ? "font-semibold text-brand-foreground" : "text-brand-soft-foreground"),
-        !jump &&
-          active &&
-          "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-glyph",
+        base,
+        "hover:bg-white/12",
+        active ? "font-semibold text-brand-foreground" : "text-brand-soft-foreground",
+        active && "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-glyph",
       )}
     >
-      {jump && <Icon name="arrowDown" className="size-[1.1em] text-brand-glyph" />}
       {children}
     </Link>
   );

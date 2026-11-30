@@ -10,7 +10,7 @@ import { Icon } from "./ui/icon";
 
 export function TicketRow({ t }: { t: TicketSummary }) {
   return (
-    <li>
+    <li data-read="row">
       <Link
         href={`/tickets/${t.id}`}
         className="group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 transition-colors hover:bg-brand-tint/60 active:bg-brand-tint md:grid-cols-[9.5rem_minmax(0,1fr)_auto]"

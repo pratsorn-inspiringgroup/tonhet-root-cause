@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 export function Card({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
+      data-card="" // ใช้กับโหมดกรอบนำสายตา (globals.css)
       className={cn(
         "rounded-xl border border-border bg-background shadow-card",
         "max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:shadow-none",

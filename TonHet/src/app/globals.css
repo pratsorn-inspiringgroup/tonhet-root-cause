@@ -4,10 +4,13 @@
   ค่าเริ่มต้นเป็นหน้าเว็บสีเต็มตามแบรนด์สำหรับทุกคน สีแบรนด์เดียว: เขียวป่า oklch(0.43 0.087 156)
   สีระดับความเร่งด่วนใช้ชุดที่คนตาบอดสีแยกได้ (แดงส้ม / เหลืองอำพัน / น้ำเงิน / เทา ตามแนว Okabe-Ito)
   สีไม่เคยบอกความหมายลำพัง: ทุกป้ายมีไอคอนรูปทรงต่างกัน + ตัวเลข/คำ
-  ตัวช่วยที่หนักกว่านั้น (ตัวอักษรใหญ่ คอนทราสต์สูง ทดสอบขาวดำ) เป็นโหมดที่ผู้ใช้เปิดเองในแถบข้าง
+  ตัวช่วยที่หนักกว่านั้น (ตัวอักษรใหญ่ กรอบนำสายตา ทดสอบขาวดำ) เป็นโหมดที่ผู้ใช้เปิดเองในแถบข้าง
 */
 :root {
   --brand-h: 156;
+  /* ความสูงของแถบหัวเว็บที่ติดด้านบนจอ ตอนนี้ไม่มี (จอใหญ่เมนูอยู่ซ้าย จอเล็กแถบบนเลื่อนไปกับหน้า)
+     ถ้าทำแถบติดด้านบนเมื่อไร ให้ตั้งค่านี้เท่าความสูงแถบ กรอบโฟกัสและหัวข้อที่กระโดดไปจะไม่ถูกบัง */
+  --header-h: 0px;
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.2 0.015 var(--brand-h));
@@ -50,8 +53,8 @@
   --danger-tint: oklch(0.96 0.03 33);
 }
 
-/* คอนทราสต์สูง (เลือกเองจากแถบข้าง หรือระบบปฏิบัติการขอ): ตัวอักษรรองเข้มขึ้น เส้นขอบชัดขึ้น สีแบรนด์ยังอยู่ */
-html[data-contrast="high"] {
+/* กรอบนำสายตา (เลือกเองจากแถบข้าง): ตัวอักษรรองเข้มขึ้น เส้นขอบชัดขึ้น ดูกฎของกรอบที่ "กรอบนำสายตา" ด้านล่าง */
+html[data-frame="on"] {
   --muted-foreground: oklch(0.3 0.012 var(--brand-h));
   --border: oklch(0.55 0.01 var(--brand-h));
   --border-strong: oklch(0.4 0.01 var(--brand-h));
@@ -59,6 +62,7 @@ html[data-contrast="high"] {
   --brand-soft-foreground: oklch(0.97 0.01 var(--brand-h));
   --u2: oklch(0.42 0.1 68);
 }
+/* ระบบปฏิบัติการขอคอนทราสต์สูง: ตัวอักษรรองเข้มขึ้น เส้นขอบชัดขึ้น สีแบรนด์ยังอยู่ */
 @media (prefers-contrast: more) {
   :root {
     --muted-foreground: oklch(0.3 0.012 var(--brand-h));
@@ -114,8 +118,8 @@ html[data-contrast="high"] {
   html {
     background: var(--background);
     color: var(--foreground);
-    /* แถบด้านบนต้องไม่บังสิ่งที่ถูก focus เวลากดลิงก์ในหน้า */
-    scroll-padding-top: 1.5rem;
+    /* แถบหัวเว็บต้องไม่บังสิ่งที่ถูก focus หรือหัวข้อที่กระโดดไป: เว้นเท่าความสูงแถบ + ระยะหายใจ */
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
   }
   /* ตั้งค่าตัวอักษรใหญ่จากแถบข้าง (เก็บใน localStorage) */
   html[data-text-size="large"] {
@@ -129,9 +133,14 @@ html[data-contrast="high"] {
     font-family: var(--font-sans);
     line-height: 1.65;
   }
+  /* กรอบโฟกัสตอนกด Tab: หนา 3px สีเข้มบนพื้นขาว */
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* บนพื้นสีแบรนด์ (หัวหน้าสีเขียว) กรอบสีเข้มมองไม่ชัด จึงใช้สีขาวแทน */
+  .bg-brand :focus-visible {
+    outline-color: var(--brand-foreground);
   }
   * {
     -webkit-tap-highlight-color: transparent;
@@ -142,6 +151,44 @@ html[data-contrast="high"] {
 html:not([data-input="keyboard"])
   :is(button, a, summary, [role="tab"], [role="button"], [role="radio"], [role="checkbox"]):focus {
   outline: none;
+}
+
+/*
+  ---------- กรอบนำสายตา (html[data-frame="on"]) ----------
+  สำหรับคนสายตาไม่ดี อ่านแล้วหลงบรรทัด หรือสมาธิหลุดง่าย:
+  - การ์ดทุกใบมีกรอบเข้ม 2px แทนเงาจาง แบ่งส่วนของหน้าให้เห็นชัด
+  - ส่วนที่กำลังอ่าน (เมาส์ชี้อยู่ หรือโฟกัสจากคีย์บอร์ดอยู่ข้างใน) ขึ้นกรอบหนาสีแบรนด์และพื้นอ่อน
+    หน่วยที่อ่าน = [data-read] (แถวใบงาน เรื่องร้องเรียน ข้อถ้ายังไม่แก้ ความเชื่อมโยงต้นเหตุ)
+    การ์ดที่ไม่มีหน่วยย่อย ขึ้นกรอบทั้งใบ
+  - ระยะบรรทัดห่างขึ้น อ่านทีละบรรทัดง่ายขึ้น
+  ไม่ทำให้ส่วนอื่นจางลง เพราะจะทำให้ตัวอักษรต่ำกว่าเกณฑ์คอนทราสต์
+*/
+html[data-frame="on"] body {
+  line-height: 1.8;
+}
+html[data-frame="on"] [data-card] {
+  border-width: 2px;
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+html[data-frame="on"] [data-read] {
+  --read-offset: 0.5rem;
+  border-radius: 0.75rem;
+  transition:
+    outline-color 150ms ease-out,
+    background-color 150ms ease-out;
+  outline: 3px solid transparent;
+  outline-offset: var(--read-offset);
+}
+/* แถวเต็มความกว้างของการ์ด: วาดกรอบด้านใน ไม่ล้นขอบการ์ด */
+html[data-frame="on"] [data-read="row"] {
+  --read-offset: -3px;
+}
+html[data-frame="on"] [data-read]:is(:hover, :focus-within),
+html[data-frame="on"] [data-card]:not(:has([data-read])):is(:hover, :focus-within) {
+  outline: 3px solid var(--brand);
+  outline-offset: var(--read-offset, 4px);
+  background-color: var(--brand-tint);
 }
 
 /* ---------- Motion (ทุกอันปิดเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว) ---------- */

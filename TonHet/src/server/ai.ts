@@ -1,15 +1,21 @@
 import "server-only";
 
 // ตัวเรียก AI กลางของทั้งระบบ (Claude ผ่าน Anthropic Messages API)
-// - อ่านแค่ AI_KEY และ AI_URL จาก env ชื่อโมเดลกำหนดในไฟล์นี้
+// - อ่าน AI_KEY, AI_URL, AI_MODEL, AI_FAST_MODEL จาก env (ตาม intent)
 // - timeout 10 วินาทีต่อการเรียก
 // - ขอผลเป็น JSON ตาม schema (structured outputs) แล้วโค้ดตรวจซ้ำด้วย validate
 // - ถามซ้ำ 1 ครั้งเฉพาะเมื่อผลไม่ผ่านการตรวจ (ไม่ถามซ้ำเมื่อ timeout)
 // - ล้มเหลวแล้วโยน AiError ที่มี code ห้ามคืนค่าสำรอง
 
-/** โมเดลหลัก และโมเดลเร็วสำหรับงานง่าย เช่น จัดหมวด */
-export const AI_MODEL = "claude-sonnet-5-5";
-export const AI_FAST_MODEL = "claude-haiku-5-5";
+/**
+ * โมเดลที่ใช้: AI_MODEL เป็นโมเดลหลัก (บังคับ)
+ * AI_FAST_MODEL สำหรับขั้น classify และข้อความสั้น (ไม่บังคับ ถ้าไม่ตั้งใช้ AI_MODEL)
+ */
+export function resolveModel(fast = false): string | null {
+  const main = process.env.AI_MODEL?.trim() || null;
+  if (!fast) return main;
+  return process.env.AI_FAST_MODEL?.trim() || main;
+}
 
 const DEFAULT_BASE_URL = "https://api.anthropic.com";
 
@@ -58,7 +64,7 @@ export interface CallAiOptions<T> {
   schema: Record<string, unknown>;
   /** ตรวจผลของ AI คืนค่าที่ผ่านการตรวจ หรือ throw Error พร้อมเหตุผล */
   validate: (value: unknown) => T;
-  /** ใช้ AI_FAST_MODEL แทน AI_MODEL */
+  /** ใช้ AI_FAST_MODEL แทน AI_MODEL (ถ้าไม่ได้ตั้ง AI_FAST_MODEL จะใช้ AI_MODEL) */
   fast?: boolean;
   /** ค่าเริ่มต้น low เพื่อให้ทัน timeout */
   effort?: AiEffort;
@@ -89,15 +95,16 @@ export async function callAi<T>(opts: CallAiOptions<T>): Promise<CallAiResult<T>
   const started = Date.now();
   const key = process.env.AI_KEY;
   const url = messagesUrl(process.env.AI_URL);
-  const model = opts.fast ? AI_FAST_MODEL : AI_MODEL;
+  const model = resolveModel(opts.fast);
 
-  const usage: AiUsage = { model, inputTokens: null, outputTokens: null, ms: 0, attempts: 0 };
+  const usage: AiUsage = { model: model ?? "", inputTokens: null, outputTokens: null, ms: 0, attempts: 0 };
   const fail = (code: AiErrorCode, detail?: string) => {
     usage.ms = Date.now() - started;
     return new AiError(code, { ...usage }, detail);
   };
 
   if (!key) throw fail("AI_UNAVAILABLE", "ยังไม่ได้ตั้ง AI_KEY ใน .env");
+  if (!model) throw fail("AI_UNAVAILABLE", "ยังไม่ได้ตั้ง AI_MODEL ใน .env");
 
   const messages: Message[] = [
     {

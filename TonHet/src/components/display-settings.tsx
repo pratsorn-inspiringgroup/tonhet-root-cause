@@ -1,58 +1,69 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { DISPLAY_ATTR, DISPLAY_KEYS, DISPLAY_ON, type DisplayKey } from "@/lib/display";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./ui/icon";
 
-// ตั้งค่าการแสดงผลสำหรับเจ้าหน้าที่สายตาไม่ดี และไว้ทดสอบว่าไม่พึ่งสีอย่างเดียว
-// ค่าเก็บใน localStorage และสคริปต์ใน layout ตั้งค่าก่อนวาดหน้าแรก (ไม่กระพริบ)
+// โหมดการแสดงผลที่ผู้ใช้เปิดเอง ค่าเริ่มต้นปิดหมด (หน้าเว็บสีเต็มตามปกติ)
+// ตัวอักษรใหญ่ / คอนทราสต์สูง สำหรับเจ้าหน้าที่สายตาไม่ดี และ ทดสอบขาวดำ ไว้ตรวจว่าไม่พึ่งสีอย่างเดียว
 
-import { DISPLAY_KEYS as STORE, DISPLAY_ON as ON, type DisplayKey as Key } from "@/lib/display";
+const ATTRS = Object.values(DISPLAY_ATTR);
 
-// อ่านค่าจาก data-* บน <html> ซึ่งสคริปต์ใน layout ตั้งไว้แล้วก่อน hydrate
 function subscribe(onChange: () => void) {
   const obs = new MutationObserver(onChange);
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-text-size", "data-grayscale"] });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ATTRS });
   return () => obs.disconnect();
 }
 
-function useSetting(key: Key) {
+function useSetting(key: DisplayKey) {
   const on = useSyncExternalStore(
     subscribe,
-    () => document.documentElement.dataset[key] === ON[key],
+    () => document.documentElement.dataset[key] === DISPLAY_ON[key],
     () => false,
   );
   const toggle = () => {
     const next = !on;
     const root = document.documentElement;
-    if (next) root.dataset[key] = ON[key];
+    if (next) root.dataset[key] = DISPLAY_ON[key];
     else delete root.dataset[key];
     try {
-      if (next) localStorage.setItem(STORE[key], ON[key]);
-      else localStorage.removeItem(STORE[key]);
+      if (next) localStorage.setItem(DISPLAY_KEYS[key], DISPLAY_ON[key]);
+      else localStorage.removeItem(DISPLAY_KEYS[key]);
     } catch {
-      // โหมดส่วนตัวบางเบราว์เซอร์เขียน localStorage ไม่ได้: ใช้ได้เฉพาะหน้านี้
+      // บางเบราว์เซอร์ในโหมดส่วนตัวเขียน localStorage ไม่ได้: ใช้ได้เฉพาะหน้านี้
     }
   };
   return [on, toggle] as const;
 }
 
-function SettingToggle({ icon, label, settingKey }: { icon: IconName; label: string; settingKey: Key }) {
+function SettingSwitch({ icon, label, settingKey }: { icon: IconName; label: string; settingKey: DisplayKey }) {
   const [on, toggle] = useSetting(settingKey);
   return (
     <button
       type="button"
-      aria-pressed={on}
+      role="switch"
+      aria-checked={on}
       onClick={toggle}
-      className={cn(
-        "flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-lg transition-colors active:scale-[0.98]",
-        on ? "bg-ink text-white" : "hover:bg-muted",
-      )}
+      className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-lg transition-colors hover:bg-muted active:scale-[0.98]"
     >
-      <Icon name={icon} className={on ? "text-brand-glyph" : "text-muted-foreground"} />
+      <Icon name={icon} className={on ? "text-brand" : "text-muted-foreground"} />
       <span className="flex-1">{label}</span>
-      <span className={cn("text-base font-medium", on ? "text-brand-glyph" : "text-muted-foreground")}>
-        {on ? "เปิด" : "ปิด"}
+      <span
+        aria-hidden
+        className={cn(
+          "relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors",
+          on ? "bg-brand" : "bg-border-strong",
+        )}
+      >
+        <span
+          className={cn(
+            "grid size-5 place-items-center rounded-full bg-white shadow-sm transition-transform",
+            on ? "translate-x-[1.125rem]" : "translate-x-0.5",
+          )}
+        >
+          {on && <Icon name="check" className="size-3 text-brand" />}
+        </span>
       </span>
     </button>
   );
@@ -61,8 +72,9 @@ function SettingToggle({ icon, label, settingKey }: { icon: IconName; label: str
 export function DisplaySettings() {
   return (
     <div className="flex flex-col gap-1">
-      <SettingToggle icon="type" label="ตัวอักษรใหญ่" settingKey="textSize" />
-      <SettingToggle icon="contrast" label="ทดสอบขาวดำ" settingKey="grayscale" />
+      <SettingSwitch icon="type" label="ตัวอักษรใหญ่" settingKey="textSize" />
+      <SettingSwitch icon="eye" label="คอนทราสต์สูง" settingKey="contrast" />
+      <SettingSwitch icon="contrast" label="ทดสอบขาวดำ" settingKey="grayscale" />
     </div>
   );
 }

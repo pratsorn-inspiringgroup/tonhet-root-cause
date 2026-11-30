@@ -10,12 +10,17 @@ const ITEMS: { href: string; label: string; icon: IconName; match: (p: string) =
   { href: "/eval", label: "วัดผล", icon: "target", match: (p) => p.startsWith("/eval") },
 ];
 
+/** เมนูที่ไฮไลต์หน้าปัจจุบัน (อ่าน URL ตอน runtime จึงต้องอยู่ใน <Suspense>) */
 export function NavLinks() {
-  const pathname = usePathname();
+  return <NavList pathname={usePathname()} />;
+}
+
+/** เมนูแบบไม่รู้หน้าปัจจุบัน ใช้เป็น fallback ใน static shell */
+export function NavList({ pathname }: { pathname: string | null }) {
   return (
     <ul className="flex gap-1 lg:flex-col">
       {ITEMS.map((item) => {
-        const active = item.match(pathname);
+        const active = pathname !== null && item.match(pathname);
         return (
           <li key={item.href}>
             <Link

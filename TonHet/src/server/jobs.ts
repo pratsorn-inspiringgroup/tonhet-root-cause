@@ -1,14 +1,14 @@
 import "server-only";
 import type { AnalysisStore, Complaint, ComplaintInput, ImportProgressResponse, StepLog } from "@/shared/types";
 import { AiError, resolveModel } from "./ai";
-import { analyzeTickets } from "./analyze";
+import { analyzeTickets, refreshDispatch } from "./analyze";
 import { MAX_CONCURRENCY } from "./config";
 import { loadReference } from "./data";
 import { HttpError } from "./http";
 import { classify } from "./pipeline/classify";
 import { duplicateCandidates, pairComponents } from "./pipeline/retrieve";
 import { verifyPairs } from "./pipeline/verify";
-import { readBaseline, readStore, saveBaseline, updateStore } from "./store";
+import { readBaseline, readStore, replaceStore, saveBaseline, updateStore } from "./store";
 import { applyMergeDecisions, detachNonComplaints, openSingletonTickets } from "./tickets";
 import { mapLimit, nowIso } from "./util";
 
@@ -154,26 +154,84 @@ async function afterClassify(complaintIds: string[]): Promise<void> {
   await analyzeTickets(changed);
 }
 
-async function runJob(job: Job, complaintIds: string[]): Promise<void> {
+/** สำเนาผลตั้งต้นสำหรับปุ่มรีเซ็ต: ไม่มีผลการยืนยันของเจ้าหน้าที่ (FR4.2) */
+function asBaseline(s: AnalysisStore): AnalysisStore {
+  const b = structuredClone(s);
+  for (const l of b.links) {
+    l.review = "pending";
+    l.reviewedAt = null;
+  }
+  refreshDispatch(b);
+  return b;
+}
+
+interface Batch {
+  ids: string[];
+  /** true = เมื่อชุดนี้จบ เก็บผลเป็นผลตั้งต้นของปุ่มรีเซ็ต */
+  saveBaseline: boolean;
+}
+
+async function runJob(job: Job, batches: Batch[]): Promise<void> {
   try {
-    const s = await readStore();
-    const targets = complaintIds
-      .map((id) => s.complaints.find((c) => c.id === id))
-      .filter((c): c is Complaint => Boolean(c));
-    await mapLimit(targets, MAX_CONCURRENCY, (c) => classifyOne(c, job));
-    await afterClassify(complaintIds);
-    const final = await updateStore((st) => {
-      st.analyzedAt = nowIso();
-      st.model = modelLabel();
-      return structuredClone(st);
-    });
-    if (job.isBaseline) await saveBaseline(final);
+    for (const b of batches) {
+      if (!b.ids.length) continue;
+      const s = await readStore();
+      const targets = b.ids.map((id) => s.complaints.find((c) => c.id === id)).filter((c): c is Complaint => Boolean(c));
+      await mapLimit(targets, MAX_CONCURRENCY, (c) => classifyOne(c, job));
+      await afterClassify(b.ids);
+      const final = await updateStore((st) => {
+        st.analyzedAt = nowIso();
+        st.model = modelLabel();
+        return structuredClone(st);
+      });
+      if (b.saveBaseline) await saveBaseline(asBaseline(final));
+    }
   } catch (e) {
     console.error("[job]", job.jobId, e);
   } finally {
     job.state = "done";
     job.finishedAt = nowIso();
   }
+}
+
+/** วิเคราะห์ทุกเรื่องในที่เก็บผลใหม่ (FR4.3): ชุดตั้งต้นก่อนแล้วเก็บเป็นผลตั้งต้นใหม่ ตามด้วยเรื่องที่นำเข้าสด */
+export async function startReanalyzeAll(): Promise<{ jobId: string; total: number }> {
+  assertNotBusy();
+  const batches = await updateStore((s) => {
+    for (const c of s.complaints) {
+      c.status = "pending";
+      c.classification = null;
+      c.ticketId = null;
+      c.error = null;
+    }
+    s.tickets = [];
+    s.links = [];
+    s.steps = [];
+    s.analyzedAt = null;
+    const base = s.complaints.filter((c) => c.isBaseline).map((c) => c.id);
+    const live = s.complaints.filter((c) => !c.isBaseline).map((c) => c.id);
+    return [
+      { ids: base, saveBaseline: base.length > 0 },
+      { ids: live, saveBaseline: false },
+    ] as Batch[];
+  });
+  const total = batches.reduce((n, b) => n + b.ids.length, 0);
+  const job = newJob(total, false);
+  if (!total) {
+    job.state = "done";
+    job.finishedAt = nowIso();
+  } else void runJob(job, batches);
+  return { jobId: job.jobId, total };
+}
+
+/** รีเซ็ตเดโม (FR4.2): กลับไปที่ผลตั้งต้นที่เก็บไว้ ลบเรื่องที่นำเข้าสดและผลการยืนยัน ไม่เรียก AI */
+export async function resetDemo(): Promise<AnalysisStore> {
+  assertNotBusy();
+  const b = await readBaseline();
+  if (!b) throw new HttpError("BASELINE_MISSING");
+  const fresh = asBaseline(b);
+  await replaceStore(fresh);
+  return fresh;
 }
 
 export interface StartResult {
@@ -210,7 +268,7 @@ export async function startImport(items: { index: number; item: ComplaintInput }
     job.finishedAt = nowIso();
   } else {
     // ไม่ await: ตอบ 202 ก่อนแล้วทำงานต่อใน process เดียวกัน (รันบนโน้ตบุ๊ก next dev/start)
-    void runJob(job, toAnalyze);
+    void runJob(job, [{ ids: toAnalyze, saveBaseline: isBaseline }]);
   }
   return { jobId: job.jobId, accepted: toAnalyze.length, duplicates };
 }

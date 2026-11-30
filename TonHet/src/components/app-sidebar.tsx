@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { isMockMode } from "@/lib/api";
+import { BrandMark } from "./brand-mark";
 import { DisplaySettings } from "./display-settings";
-import { NavLinks } from "./nav-links";
+import { NavLinks, NavList } from "./nav-links";
 import { Icon } from "./ui/icon";
 
 // แถบข้างแบบลอย (floating sidebar): ตัวตนของระบบ เมนู ตั้งค่าการแสดงผล และป้ายข้อมูลจำลองที่ต้องเห็นทุกหน้า
@@ -12,8 +13,8 @@ async function ModeNotice() {
   await connection(); // อ่าน USE_MOCK ตอนมีคำขอ ไม่ฝังค่าไว้ตอน build
   if (!isMockMode()) return null;
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-ink px-3 py-2 text-base text-white">
-      <Icon name="flask" className="mt-1 text-brand-glyph" />
+    <p className="flex items-start gap-2 rounded-lg bg-warning-tint px-3 py-2 text-base text-u2-on">
+      <Icon name="flask" className="mt-1 text-u2" />
       <span>
         <span className="font-semibold">โหมดตัวอย่างหน้าเว็บ</span>
         <br />
@@ -30,20 +31,17 @@ export function AppSidebar() {
       className="flex flex-col gap-4 border-b border-border bg-background p-3 lg:fixed lg:inset-y-3 lg:left-3 lg:z-20 lg:w-72 lg:overflow-y-auto lg:rounded-2xl lg:border lg:p-4 lg:shadow-card"
     >
       <div className="flex items-center gap-3 px-1">
-        <span
-          aria-hidden
-          className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-xl font-bold text-brand-glyph"
-        >
-          ต
-        </span>
+        <BrandMark className="size-11" />
         <span className="min-w-0">
-          <span className="block text-xl leading-tight font-semibold">ต้นเหตุ</span>
+          <span className="block text-xl leading-tight font-semibold">TonHet - ต้นเหตุ</span>
           <span className="block truncate text-base text-muted-foreground">สำนักงานเขตบางนา</span>
         </span>
       </div>
 
       <nav aria-label="หน้า" className="flex flex-col gap-1">
-        <NavLinks />
+        <Suspense fallback={<NavList pathname={null} />}>
+          <NavLinks />
+        </Suspense>
       </nav>
 
       <section aria-labelledby="display-heading" className="flex flex-col gap-1 max-lg:hidden">

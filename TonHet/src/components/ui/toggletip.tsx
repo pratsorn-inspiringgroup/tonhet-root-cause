@@ -5,6 +5,7 @@ import { Icon } from "./icon";
 
 // ⓘ แบบกดเปิด (ไม่ใช่ hover tooltip): ใช้ popover ของเบราว์เซอร์ กดซ้ำ, Esc หรือกดที่อื่นเพื่อปิด
 // ใช้ได้ทั้งเมาส์ จอสัมผัส คีย์บอร์ด และโปรแกรมอ่านหน้าจอ
+// กล่องคำอธิบายเป็น <span> เพื่อวางใน <p> / <dt> ได้โดยไม่ผิดโครง HTML
 
 export function Toggletip({ label, children, onBrand = false }: { label: string; children: ReactNode; onBrand?: boolean }) {
   const raw = useId();
@@ -25,14 +26,14 @@ export function Toggletip({ label, children, onBrand = false }: { label: string;
       >
         <Icon name="info" />
       </button>
-      <div
+      <span
         id={id}
         popover="auto"
         style={{ positionAnchor: anchor } as CSSProperties}
-        className="toggletip m-0 max-w-sm rounded-lg border border-border bg-background p-4 text-base leading-relaxed text-foreground shadow-float"
+        className="toggletip m-0 max-w-sm rounded-lg border border-border bg-background p-4 text-base leading-relaxed font-normal text-foreground shadow-float"
       >
         {children}
-      </div>
+      </span>
     </>
   );
 }

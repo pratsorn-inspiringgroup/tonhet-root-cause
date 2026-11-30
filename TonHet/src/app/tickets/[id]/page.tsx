@@ -7,7 +7,8 @@ import { PipelinePanel } from "@/components/pipeline-panel";
 import { ReanalyzeButton } from "@/components/ticket-actions";
 import { CauseSection, ComplaintsSection, FixSection, ImpactSection } from "@/components/ticket-sections";
 import { buttonClass } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { TicketMap, type MapPoint } from "@/components/ticket-map";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { getApi } from "@/lib/api";
@@ -38,15 +39,34 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
   const escalate = shouldSuggestEscalate(t.urgency, d.impact);
   const items = d.impact?.kind === "items" ? d.impact.items : [];
   const spread = items.filter((i) => i.status === "ลามไปแล้ว").length;
+  const running = t.status === "running";
   const failed = t.status !== "analyzed";
+
+  // หมุดบนแผนที่: เรื่องในใบงานนี้ (เลขตามลำดับ) และใบงานที่โยงกันด้วยต้นเหตุ
+  const points: MapPoint[] = [
+    ...t.complaints
+      .filter((c) => typeof c.lat === "number" && typeof c.lng === "number")
+      .map((c) => ({ id: c.id, label: c.address ?? CATEGORIES[t.category].name, lat: c.lat!, lng: c.lng!, kind: "complaint" as const })),
+    ...Object.values(d.related)
+      .filter((r) => r.location)
+      .map((r) => ({
+        id: r.id,
+        label: `${CATEGORIES[r.category].name} ${r.address}`,
+        lat: r.location!.lat,
+        lng: r.location!.lng,
+        kind: "related" as const,
+        href: `/tickets/${r.id}`,
+        urgency: r.urgency,
+      })),
+  ];
 
   return (
     <div className="flex flex-col">
       <BrandHeader
         eyebrow={
-          <Link href="/" className={buttonClass({ variant: "ghost", size: "sm", className: "text-brand-foreground hover:bg-white/12" })}>
-            <Icon name="arrowLeft" />
-            ใบงานทั้งหมด
+          <Link href="/" className={buttonClass({ variant: "onBrandSolid", className: "group pr-5" })}>
+            <Icon name="arrowLeft" className="transition-transform group-hover:-translate-x-0.5" />
+            กลับไปใบงานทั้งหมด
           </Link>
         }
         title={
@@ -68,7 +88,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
         }
         actions={
           escalate && (
-            <span className="inline-flex h-11 items-center gap-2 rounded-lg bg-background px-3 text-lg font-semibold text-u1">
+            <span className="inline-flex h-11 items-center gap-2 rounded-lg bg-u1-solid px-3 text-lg font-semibold text-u1-on shadow-float">
               <Icon name="circleArrowUp" />
               ควรพิจารณาเลื่อนระดับ
             </span>
@@ -112,30 +132,47 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
 
       {failed && (
         <Card role="alert" className="mt-6 flex flex-wrap items-center gap-4 p-5">
-          <Icon name="hourglass" className="size-8" />
+          <span
+            className={
+              running
+                ? "grid size-12 place-items-center rounded-full bg-info-tint text-info"
+                : "grid size-12 place-items-center rounded-full bg-danger-tint text-u1"
+            }
+          >
+            {running ? <Icon name="loader" className="size-7 animate-spin motion-reduce:animate-none" /> : <Icon name="octagonAlert" className="size-7" />}
+          </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-semibold">รอวิเคราะห์</h2>
-            <p className="text-lg text-muted-foreground">{d.error ?? "ใบงานนี้ยังวิเคราะห์ไม่ครบทุกขั้น"}</p>
+            <h2 className="text-xl font-semibold">{running ? "กำลังวิเคราะห์" : "รอวิเคราะห์"}</h2>
+            <p className="text-lg text-muted-foreground">
+              {running ? "AI กำลังวิเคราะห์ใบงานนี้ โหลดหน้าใหม่เพื่อดูผล" : (d.error ?? "ใบงานนี้ยังวิเคราะห์ไม่ครบทุกขั้น")}
+            </p>
           </div>
-          <ReanalyzeButton ticketId={t.id} label="ลองใหม่" />
+          {!running && <ReanalyzeButton ticketId={t.id} label="ลองใหม่" />}
         </Card>
       )}
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <CauseSection d={d} />
           <ImpactSection d={d} />
           <FixSection d={d} />
           <ComplaintsSection d={d} />
         </div>
-        <div className="xl:sticky xl:top-3">
+        <div className="flex flex-col gap-6">
+          <Card aria-labelledby="map-title">
+            <CardHeader title="ตำแหน่ง" titleId="map-title" />
+            <CardContent>
+              <TicketMap points={points} />
+            </CardContent>
+          </Card>
           <PipelinePanel
+            complaints={t.complaints.length}
             steps={d.pipeline}
             cost={d.cost}
             links={d.links}
             model={t.model}
             analyzedAt={t.analyzedAt}
-            action={failed ? <ReanalyzeButton ticketId={t.id} /> : undefined}
+            action={failed && !running ? <ReanalyzeButton ticketId={t.id} /> : undefined}
           />
         </div>
       </div>

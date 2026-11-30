@@ -11,6 +11,8 @@ const VARIANTS = {
   outline: "border border-input bg-background text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
   onBrand: "bg-white/12 text-brand-foreground ring-1 ring-white/35 ring-inset hover:bg-white/20",
+  /** ปุ่มทึบสีขาวบนพื้นสีแบรนด์ ใช้กับปุ่มที่ต้องเห็นชัด เช่น ปุ่มย้อนกลับในหัวหน้า */
+  onBrandSolid: "bg-white text-brand font-semibold shadow-float hover:bg-brand-tint [&_svg]:text-brand",
 } as const;
 
 const SIZES = {

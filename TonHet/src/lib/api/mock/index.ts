@@ -5,6 +5,7 @@ import { ApiError } from "../errors";
 import { parseImport } from "../import-format";
 import { costThb } from "../price";
 import type {
+  GeoPoint,
   CategoryId,
   Classification,
   Complaint,
@@ -60,8 +61,18 @@ function tokensOf(steps: PipelineStep[]) {
   );
 }
 
+/** จุดกลางของเรื่องที่มีพิกัด */
+function centerOf(t: Ticket): GeoPoint | undefined {
+  const pts = t.complaints.filter((c) => typeof c.lat === "number" && typeof c.lng === "number");
+  if (!pts.length) return undefined;
+  return {
+    lat: pts.reduce((n, c) => n + c.lat!, 0) / pts.length,
+    lng: pts.reduce((n, c) => n + c.lng!, 0) / pts.length,
+  };
+}
+
 function ref(t: Ticket): TicketRef {
-  return { id: t.id, category: t.category, urgency: t.urgency, address: t.address };
+  return { id: t.id, category: t.category, urgency: t.urgency, address: t.address, location: centerOf(t) };
 }
 
 function summarize(s: MockState, t: Ticket): TicketSummary {
@@ -176,20 +187,34 @@ function runJob(job: ImportJob, inputs: ComplaintInput[], onItemDone: (c: Compla
 }
 
 function newJob(s: MockState, fileName: string, inputs: ComplaintInput[], skipped: ImportJob["skipped"]): ImportJob {
+  const id = `job-${Date.now().toString(36)}-${s.jobs.size + 1}`;
   const job: ImportJob = {
-    id: `job-${Date.now().toString(36)}-${s.jobs.size + 1}`,
+    id,
     fileName,
+    progress: { total: inputs.length, done: 0, failed: 0 },
     items: inputs.map((c) => ({ complaintId: c.id, status: "waiting" })),
     skipped,
     done: inputs.length === 0,
     startedAt: new Date().toISOString(),
     finishedAt: inputs.length === 0 ? new Date().toISOString() : undefined,
   };
-  s.jobs.set(job.id, job);
+  s.jobs.set(id, job);
   return job;
 }
 
 const clone = <T>(v: T): T => structuredClone(v);
+
+/** สำเนาของงานพร้อมยอดรวมความคืบหน้าจากสถานะรายเรื่อง */
+function snapshot(job: ImportJob): ImportJob {
+  const j = clone(job);
+  j.progress = {
+    total: j.items.length,
+    done: j.items.filter((i) => i.status === "done").length,
+    failed: j.items.filter((i) => i.status === "failed").length,
+    step: j.items.find((i) => i.status === "running")?.step,
+  };
+  return j;
+}
 
 export const mockApi: TonHetApi = {
   mode: "mock",
@@ -215,6 +240,7 @@ export const mockApi: TonHetApi = {
         costPerComplaint: complaints ? { tokens: perTokens, thb: thb === null ? null : thb / complaints } : null,
       },
       tickets,
+      pendingComplaints: clone(s.pendingComplaints),
       analyzedAt: s.analyzedAt,
       model: MOCK_MODEL,
     };
@@ -269,7 +295,11 @@ export const mockApi: TonHetApi = {
       rows = src.rows();
     } else {
       fileName = req.fileName;
-      rows = req.complaints;
+      try {
+        rows = JSON.parse(req.content);
+      } catch {
+        throw new ApiError("BAD_FILE", `อ่านไฟล์ ${fileName} ไม่ได้ ไฟล์ต้องเป็น JSON ที่ถูกต้อง ตรวจวงเล็บและเครื่องหมายจุลภาค`);
+      }
     }
     const parsed = parseImport(rows);
     if (!parsed.ok) throw new ApiError("BAD_FILE", parsed.message);
@@ -284,12 +314,12 @@ export const mockApi: TonHetApi = {
 
     const job = newJob(s, fileName, fresh, skipped);
     runJob(job, fresh, (c) => apply(state(), c));
-    return clone(job);
+    return snapshot(job);
   },
 
   async getImportJob(jobId) {
     const job = state().jobs.get(jobId);
-    return job ? clone(job) : null;
+    return job ? snapshot(job) : null;
   },
 
   async reviewLink(linkId, decision) {
@@ -364,7 +394,7 @@ export const mockApi: TonHetApi = {
       next.jobs = s.jobs;
       g.__tonhetMock = next;
     });
-    return clone(job);
+    return snapshot(job);
   },
 
   async getEval() {

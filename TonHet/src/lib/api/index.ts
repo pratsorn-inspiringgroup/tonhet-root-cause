@@ -3,7 +3,7 @@ import type { TonHetApi } from "./types";
 
 // จุดเดียวที่เลือกว่าหน้าเว็บคุยกับ mock หรือ API จริง
 // USE_MOCK=true  → src/lib/api/mock (ข้อมูลตัวอย่างในหน่วยความจำ ไม่เรียก AI)
-// USE_MOCK=false หรือไม่ตั้ง → src/lib/api/http (เรียก API routes จริงตาม docs/frontend-mock.md)
+// USE_MOCK=false หรือไม่ตั้ง → src/lib/api/http (เรียก API routes จริงตาม docs/api-draft.md)
 // ห้ามสลับไป mock เองเมื่อ API จริงล้ม: error ต้องขึ้นบนจอ
 
 export function isMockMode(): boolean {

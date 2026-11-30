@@ -10,7 +10,7 @@ import type { CauseLink, ImportJob, ImportRequest } from "@/lib/api/types";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; message: string };
 
-const MAX_UPLOAD_ROWS = 500;
+const MAX_UPLOAD_CHARS = 900_000; // Server Action รับได้ราว 1 MB
 const ID = /^[\w.-]{1,64}$/;
 
 async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
@@ -31,10 +31,9 @@ export async function startImportAction(req: ImportRequest): Promise<ActionResul
     return run(async () => (await getApi()).startImport({ sourceId: req.sourceId }));
   }
   if (typeof req.fileName !== "string" || req.fileName.length > 200) return bad("ชื่อไฟล์ไม่ถูกต้อง");
-  if (Array.isArray(req.complaints) && req.complaints.length > MAX_UPLOAD_ROWS) {
-    return bad(`ไฟล์มีเกิน ${MAX_UPLOAD_ROWS} เรื่อง แบ่งเป็นหลายไฟล์แล้วนำเข้าทีละไฟล์`);
-  }
-  return run(async () => (await getApi()).startImport({ fileName: req.fileName, complaints: req.complaints }));
+  if (typeof req.content !== "string" || !req.content.trim()) return bad(`ไฟล์ ${req.fileName} ว่างเปล่า`);
+  if (req.content.length > MAX_UPLOAD_CHARS) return bad("ไฟล์ใหญ่เกิน 900 KB แบ่งเป็นหลายไฟล์แล้วนำเข้าทีละไฟล์");
+  return run(async () => (await getApi()).startImport({ fileName: req.fileName, content: req.content }));
 }
 
 export async function importJobAction(jobId: string): Promise<ActionResult<ImportJob | null>> {

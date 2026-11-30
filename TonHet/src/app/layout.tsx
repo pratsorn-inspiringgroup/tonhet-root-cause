@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { InlineScript } from "@/components/inline-script";
 import { AppSidebar } from "@/components/app-sidebar";
 import { InputModality } from "@/components/input-modality";
 import { SWRegister } from "@/components/sw-register";
@@ -30,10 +31,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="th" className={plex.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: DISPLAY_INIT_SCRIPT }} />
-      </head>
       <body className="min-h-dvh bg-background text-lg text-foreground antialiased">
+        <InlineScript html={DISPLAY_INIT_SCRIPT} />
         <a
           href="#main"
           className="sr-only z-50 rounded-lg bg-ink px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

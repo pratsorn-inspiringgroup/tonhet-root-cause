@@ -63,6 +63,8 @@ export interface Ticket {
   complaints: Complaint[];
   analyzedAt?: string;
   model?: string;
+  /** จุดกลางของเรื่องที่มีพิกัด */
+  location?: GeoPoint;
 }
 
 export type ChannelCounts = Partial<Record<Channel, number>>;
@@ -155,11 +157,29 @@ export interface Cost {
   thb: number | null;
 }
 
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+
 export interface TicketRef {
   id: string;
   category: CategoryId;
   urgency: Urgency;
   address: string;
+  /** จุดกลางของเรื่องที่มีพิกัด ใช้ปักหมุดบนแผนที่หน้าใบงาน ไม่มี = ไม่ปัก */
+  location?: GeoPoint;
+}
+
+/** เรื่องที่ยังไม่มีใบงานเพราะจัดหมวดไม่สำเร็จหรือยังรอคิว (แสดงแยกบนหน้า /) */
+export interface PendingComplaint {
+  id: string;
+  channel: Channel;
+  text: string;
+  reportedAt: string;
+  status: "pending" | "running" | "failed";
+  /** ข้อความภาษาคน เช่น "AI ไม่ตอบ กดลองใหม่" */
+  error?: string;
 }
 
 export interface TicketDetail {
@@ -190,6 +210,8 @@ export interface OverviewStats {
 export interface Overview {
   stats: OverviewStats;
   tickets: TicketSummary[];
+  /** เรื่องที่รอวิเคราะห์และยังไม่มีใบงาน ไม่มี = ถือว่าว่าง */
+  pendingComplaints?: PendingComplaint[];
   analyzedAt: string | null;
   model: string | null;
 }

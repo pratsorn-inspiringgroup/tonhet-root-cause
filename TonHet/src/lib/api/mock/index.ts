@@ -60,8 +60,18 @@ function tokensOf(steps: PipelineStep[]) {
   );
 }
 
+/** จุดกลางของเรื่องที่มีพิกัด */
+function centerOf(t: Ticket): GeoPoint | undefined {
+  const pts = t.complaints.filter((c) => typeof c.lat === "number" && typeof c.lng === "number");
+  if (!pts.length) return undefined;
+  return {
+    lat: pts.reduce((n, c) => n + c.lat!, 0) / pts.length,
+    lng: pts.reduce((n, c) => n + c.lng!, 0) / pts.length,
+  };
+}
+
 function ref(t: Ticket): TicketRef {
-  return { id: t.id, category: t.category, urgency: t.urgency, address: t.address };
+  return { id: t.id, category: t.category, urgency: t.urgency, address: t.address, location: centerOf(t) };
 }
 
 function summarize(s: MockState, t: Ticket): TicketSummary {
@@ -229,6 +239,7 @@ export const mockApi: TonHetApi = {
         costPerComplaint: complaints ? { tokens: perTokens, thb: thb === null ? null : thb / complaints } : null,
       },
       tickets,
+      pendingComplaints: clone(s.pendingComplaints),
       analyzedAt: s.analyzedAt,
       model: MOCK_MODEL,
     };

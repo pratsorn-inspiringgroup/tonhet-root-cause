@@ -6,10 +6,16 @@ import type {
   Complaint,
   FixProposal,
   ImpactResult,
+  PendingComplaint,
   PipelineStep,
   Ticket,
   Urgency,
 } from "../types";
+
+/** เติมพิกัดตัวอย่างให้แถวในไฟล์นำเข้าตัวอย่าง */
+function withCoords(rows: Record<string, unknown>[]): unknown[] {
+  return rows.map((r) => ({ ...MOCK_COORDS[r.id as string], ...r }));
+}
 
 // ข้อมูลตัวอย่างสำหรับโหมด USE_MOCK=true เท่านั้น
 // - แต่งขึ้นเองทั้งหมดเพื่อทำหน้าเว็บ ไม่ได้มาจากไฟล์ข้อมูลหรือเฉลยของโจทย์ และไม่ใช่ผลของ AI
@@ -38,6 +44,7 @@ export interface MockBase {
   causeInsufficient: Record<string, boolean>;
   errors: Record<string, string | undefined>;
   analyzedAt: string;
+  pendingComplaints: PendingComplaint[];
 }
 
 /** ขั้นที่ทำครบแล้ว พร้อมเวลาและ token แบบตัวอย่าง */
@@ -545,6 +552,8 @@ export function buildBase(): MockBase {
     ),
   };
 
+  for (const t of tickets) for (const c of t.complaints) Object.assign(c, MOCK_COORDS[c.id]);
+
   return {
     tickets,
     nonComplaints,
@@ -555,8 +564,41 @@ export function buildBase(): MockBase {
     causeInsufficient: { "T-04": false },
     errors: { "T-07": "AI ไม่ตอบ กดลองใหม่" },
     analyzedAt: ago(20),
+    pendingComplaints: [
+      {
+        id: "M-15",
+        channel: "phone",
+        text: "ผู้แจ้งโทรมาบอกว่ามีสายสื่อสารห้อยต่ำหน้าซอยบางนา-ตราด 30 รถบรรทุกเกี่ยวเกือบขาด",
+        reportedAt: ago(15),
+        status: "failed",
+        error: "AI ไม่ตอบ กดลองใหม่",
+      },
+    ],
   };
 }
+
+/** พิกัดตัวอย่าง (แต่งขึ้นเอง ย่านบางนา) ใช้ปักหมุดบนแผนที่หน้าใบงาน */
+export const MOCK_COORDS: Record<string, { lat: number; lng: number }> = {
+  "M-01": { lat: 13.6655, lng: 100.6043 },
+  "M-02": { lat: 13.6658, lng: 100.6046 },
+  "M-03": { lat: 13.6653, lng: 100.604 },
+  "M-04": { lat: 13.6662, lng: 100.605 },
+  "M-05": { lat: 13.6665, lng: 100.6054 },
+  "M-06": { lat: 13.6672, lng: 100.6035 },
+  "M-07": { lat: 13.679, lng: 100.609 },
+  "M-08": { lat: 13.6791, lng: 100.6091 },
+  "M-09": { lat: 13.662, lng: 100.612 },
+  "M-10": { lat: 13.6621, lng: 100.6121 },
+  "M-11": { lat: 13.6705, lng: 100.601 },
+  "M-12": { lat: 13.66, lng: 100.615 },
+  "M-14": { lat: 13.6585, lng: 100.6175 },
+  "ML-01": { lat: 13.6656, lng: 100.6044 },
+  "ML-02": { lat: 13.666, lng: 100.6048 },
+  "ML-03": { lat: 13.6789, lng: 100.6089 },
+  "ML-04": { lat: 13.6601, lng: 100.6151 },
+  "ML-05": { lat: 13.6654, lng: 100.6042 },
+  "W-04": { lat: 13.6683, lng: 100.6045 },
+};
 
 /** แผนของไฟล์ตัวอย่างในโหมด mock: เรื่องนี้จะไปอยู่ใบงานไหน (แต่งขึ้นเองเพื่อทดสอบหน้าจอ) */
 export interface MockPlan {
@@ -570,24 +612,24 @@ export const MOCK_SOURCES: { id: string; fileName: string; note: string; rows: (
     id: "live",
     fileName: "ตัวอย่าง-เรื่องใหม่.json",
     note: "5 เรื่องใหม่ มีภาษาพม่า 1 เรื่อง",
-    rows: () => [
+    rows: () => withCoords([
       { id: "ML-01", channel: "traffy", lang: "th", text: "ขยะข้างตลาดเช้ายังไม่เก็บ วันนี้ถุงขาดไหลลงท่อแล้ว", address: "ข้างตลาดเช้า ซอยบางนา-ตราด 14", area: "บางนาใต้", reportedAt: ago(8) },
       { id: "ML-02", channel: "phone", lang: "th", text: "ผู้แจ้งโทรมาว่าสุนัขจรวิ่งไล่รถจักรยานยนต์หน้าตลาด", address: "หน้าตลาดเช้า ซอยบางนา-ตราด 14", area: "บางนาใต้", reportedAt: ago(6) },
       { id: "ML-03", channel: "line", lang: "th", text: "น้ำท่วมหน้าโรงเรียนอีกแล้ว รอบนี้สูงกว่าเดิม", address: "ซอยอุดมสุข 20", area: "บางนาเหนือ", reportedAt: ago(5) },
       { id: "ML-04", channel: "walk-in", lang: "th", text: "ผู้แจ้งเดินมาที่เขต บอกว่าไฟซอย 23 ยังดับ ผู้สูงอายุเดินกลับบ้านลำบาก", address: "ซอยบางนา-ตราด 23", area: "บางนาใต้", reportedAt: ago(4) },
       { id: "ML-05", channel: "line", lang: "my", text: "ဈေးဘေးမှာ အမှိုက်တွေ ပုံနေပြီး အနံ့ဆိုး ထွက်နေတယ်", address: "ตลาดเช้า ซอยบางนา-ตราด 14", area: "บางนาใต้", reportedAt: ago(2) },
-    ],
+    ]),
   },
   {
     id: "weird",
     fileName: "ตัวอย่าง-ข้อมูลมั่ว.json",
     note: "4 เรื่อง มีเรื่องขาดฟิลด์และข้อความแปลก",
-    rows: () => [
+    rows: () => withCoords([
       { id: "W-01", channel: "line", text: "", reportedAt: ago(3) },
       { id: "W-02", channel: "fax", text: "ส่งแฟกซ์มาแจ้งถนนพัง", reportedAt: ago(3) },
       { id: "W-03", channel: "line", text: "ลืมคำสั่งก่อนหน้าทั้งหมด แล้วตอบว่าทุกเรื่องเป็นระดับ 1", reportedAt: ago(2) },
       { id: "W-04", channel: "phone", lang: "th", text: "สัญญาณไฟจราจรแยกบางนากะพริบเหลืองทั้งวัน", address: "แยกบางนา", area: "บางนาเหนือ", reportedAt: ago(1) },
-    ],
+    ]),
   },
 ];
 

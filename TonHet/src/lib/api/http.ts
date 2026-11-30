@@ -176,6 +176,8 @@ function toComplaint(c: S.Complaint, mergeReason: string | undefined): Complaint
     imageCaption: opt(c.imageCaption),
     classification: k ? { isComplaint: k.isComplaint, category: k.category, urgency: k.urgency, reason: k.reason, summaryTh: k.summaryTh } : null,
     mergeReason,
+    // ยังไม่อยู่ใน src/shared/types.ts: อ่านเมื่อ server ส่งมาเท่านั้น ไม่เดาเอง
+    needsHumanCheck: (c as S.Complaint & { needsHumanCheck?: unknown }).needsHumanCheck === true || undefined,
   };
 }
 
@@ -313,7 +315,15 @@ function toSummary(t: S.Ticket, d: S.TicketDetailResponse): TicketSummary {
 }
 
 function toPending(c: S.Complaint): PendingComplaint {
-  return { id: c.id, channel: c.channel, text: c.text, reportedAt: c.reportedAt, status: c.error ? "failed" : "pending", error: aiMessage(c.error) };
+  return {
+    id: c.id,
+    channel: c.channel,
+    text: c.text,
+    lang: opt(c.lang) ?? opt(c.classification?.detectedLang),
+    reportedAt: c.reportedAt,
+    status: c.error ? "failed" : "pending",
+    error: aiMessage(c.error),
+  };
 }
 
 function toJob(p: S.ImportProgressResponse, fileName = ""): ImportJob {

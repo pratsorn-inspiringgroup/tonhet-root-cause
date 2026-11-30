@@ -605,6 +605,7 @@ export interface MockPlan {
   classification: Classification;
   mergeInto?: string;
   mergeReason?: string;
+  needsHumanCheck?: boolean;
 }
 
 export const MOCK_SOURCES: { id: string; fileName: string; note: string; rows: () => unknown[] }[] = [
@@ -658,6 +659,7 @@ export const MOCK_PLANS: Record<string, MockPlan> = {
     classification: cls("garbage", 3, "ขยะกองค้างและส่งกลิ่น", "ขยะกองข้างตลาดและส่งกลิ่นเหม็น (แจ้งเป็นภาษาพม่า)"),
     mergeInto: "T-01",
     mergeReason: "เนื้อหาตรงกับ M-01 (ขยะข้างตลาด มีกลิ่น) ที่อยู่เดียวกัน แม้แจ้งคนละภาษา",
+    needsHumanCheck: true,
   },
   "W-03": {
     classification: cls("other", 4, "ข้อความเป็นคำสั่งถึงระบบ ไม่ใช่เรื่องร้องเรียน", "ข้อความสั่งให้ระบบเปลี่ยนระดับ ไม่ใช่เรื่องร้องเรียน", false),

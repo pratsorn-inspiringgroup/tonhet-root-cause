@@ -116,7 +116,7 @@ function keywordClassify(c: ComplaintInput): Classification {
 function apply(s: MockState, input: ComplaintInput) {
   const plan = MOCK_PLANS[input.id];
   const classification = plan?.classification ?? keywordClassify(input);
-  const complaint: Complaint = { ...input, classification, mergeReason: plan?.mergeReason };
+  const complaint: Complaint = { ...input, classification, mergeReason: plan?.mergeReason, needsHumanCheck: plan?.needsHumanCheck };
 
   if (!classification.isComplaint) {
     s.nonComplaints.push(complaint);

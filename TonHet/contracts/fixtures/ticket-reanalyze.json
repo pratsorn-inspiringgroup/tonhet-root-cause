@@ -1,0 +1,211 @@
+{
+  "ok": true,
+  "ticket": {
+    "id": "T-FX-02",
+    "category": "flood",
+    "urgency": 2,
+    "complaintIds": ["FX-003"],
+    "channelCounts": { "traffy": 0, "line": 1, "phone": 0, "walk-in": 0 },
+    "location": { "lat": 13.6705, "lng": 100.6106 },
+    "mergeDecisions": [],
+    "rootCause": { "kind": "links", "linkIds": ["L-FX-01"] },
+    "impact": {
+      "kind": "items",
+      "items": [
+        {
+          "effect": "ผู้ขับรถจักรยานยนต์ลื่นล้มในน้ำขังหน้าซอย",
+          "category": "people",
+          "status": "อาจลามต่อ",
+          "within": "24 ชม.",
+          "likelihood": "สูง",
+          "reason": "ผู้แจ้งบอกว่ารถจักรยานยนต์ผ่านน้ำขังไม่ได้",
+          "evidence": ["FX-003"]
+        }
+      ],
+      "suggestEscalation": true
+    },
+    "fixProposal": {
+      "task": "ลอกท่อระบายน้ำหน้าซอยตัวอย่าง 1 ทั้งแนว และติดตะแกรงกันขยะที่ปากท่อ",
+      "team": "ฝ่ายโยธา",
+      "reason": "น้ำท่วมขังเกิดจากท่อหน้าซอยที่อุดตันในใบงาน T-FX-01 การสูบน้ำอย่างเดียวไม่ทำให้น้ำหยุดขัง",
+      "priority": 2,
+      "linkIds": ["L-FX-01"],
+      "readyToDispatch": false
+    },
+    "error": null
+  },
+  "complaints": [
+    {
+      "id": "FX-003",
+      "channel": "line",
+      "text": "Water is flooding in front of Example Soi 1, motorbikes cannot get through",
+      "lang": "en",
+      "imageCaption": "น้ำขังเต็มผิวถนนหน้าปากซอย",
+      "address": "Example Soi 1",
+      "area": "บางนาเหนือ",
+      "lat": 13.6705,
+      "lng": 100.6106,
+      "reportedAt": "2026-11-27T17:30:00+07:00",
+      "status": "analyzed",
+      "isBaseline": true,
+      "classification": {
+        "isComplaint": true,
+        "category": "flood",
+        "urgency": 2,
+        "reason": "น้ำขังจนรถจักรยานยนต์ผ่านไม่ได้ เสี่ยงอุบัติเหตุ",
+        "summaryTh": "น้ำท่วมขังหน้าซอยตัวอย่าง 1 จนรถจักรยานยนต์ผ่านไม่ได้",
+        "detectedLang": "en"
+      },
+      "ticketId": "T-FX-02",
+      "error": null
+    }
+  ],
+  "links": [
+    {
+      "id": "L-FX-01",
+      "causeTicketId": "T-FX-01",
+      "effectTicketIds": ["T-FX-02"],
+      "cause": "ท่อระบายน้ำหน้าซอยตัวอย่าง 1 อุดตันด้วยเศษขยะ น้ำฝนจึงระบายไม่ทันและท่วมขังหน้าซอย",
+      "evidence": [
+        { "complaintId": "FX-001", "channel": "traffy", "reportedAt": "2026-11-27T08:00:00+07:00" },
+        { "complaintId": "FX-002", "channel": "phone", "reportedAt": "2026-11-27T10:00:00+07:00" },
+        { "complaintId": "FX-003", "channel": "line", "reportedAt": "2026-11-27T17:30:00+07:00" }
+      ],
+      "confidence": "สูง",
+      "fix": {
+        "task": "ลอกท่อระบายน้ำหน้าซอยตัวอย่าง 1 ทั้งแนว และติดตะแกรงกันขยะที่ปากท่อ",
+        "team": "ฝ่ายโยธา"
+      },
+      "review": "pending",
+      "reviewedAt": null
+    }
+  ],
+  "relatedTickets": [
+    {
+      "id": "T-FX-01",
+      "category": "drain",
+      "urgency": 3,
+      "complaintIds": ["FX-001", "FX-002"],
+      "channelCounts": { "traffy": 1, "line": 0, "phone": 1, "walk-in": 0 },
+      "location": { "lat": 13.67015, "lng": 100.61025 },
+      "mergeDecisions": [
+        {
+          "pair": ["FX-001", "FX-002"],
+          "sameProblem": true,
+          "reason": "ทั้งสองเรื่องพูดถึงท่อระบายน้ำอุดตันหน้าซอยตัวอย่าง 1 ห่างกันไม่ถึง 20 เมตร และแจ้งห่างกัน 2 ชั่วโมง"
+        }
+      ],
+      "rootCause": { "kind": "links", "linkIds": ["L-FX-01"] },
+      "impact": {
+        "kind": "items",
+        "items": [
+          {
+            "effect": "น้ำท่วมขังหน้าซอยตัวอย่าง 1 ทุกครั้งที่ฝนตก",
+            "category": "flood",
+            "status": "ลามไปแล้ว",
+            "existingTicketId": "T-FX-02",
+            "within": "24 ชม.",
+            "likelihood": "สูง",
+            "reason": "ผู้แจ้งทางโทรศัพท์บอกว่าน้ำเริ่มเอ่อจากท่อขึ้นมาบนถนนแล้ว",
+            "evidence": ["FX-002"]
+          },
+          {
+            "effect": "กลิ่นเหม็นจากน้ำในท่อรบกวนบ้านในซอย",
+            "category": "nuisance",
+            "status": "อาจลามต่อ",
+            "within": "3 วัน",
+            "likelihood": "กลาง",
+            "reason": "ผู้แจ้งบอกว่าท่อเริ่มส่งกลิ่นเหม็น",
+            "evidence": ["FX-002"]
+          }
+        ],
+        "suggestEscalation": false
+      },
+      "fixProposal": {
+        "task": "ลอกท่อระบายน้ำหน้าซอยตัวอย่าง 1 ทั้งแนว และติดตะแกรงกันขยะที่ปากท่อ",
+        "team": "ฝ่ายโยธา",
+        "reason": "ท่ออุดตันเป็นต้นเหตุของน้ำท่วมขังในใบงาน T-FX-02 แก้ที่ท่อแล้วไม่ต้องส่งรถสูบน้ำทุกครั้งที่ฝนตก",
+        "priority": 2,
+        "linkIds": ["L-FX-01"],
+        "readyToDispatch": false
+      },
+      "error": null
+    }
+  ],
+  "steps": [
+    {
+      "step": "classify",
+      "ticketId": "T-FX-02",
+      "complaintId": "FX-003",
+      "ms": 1910,
+      "inputTokens": 398,
+      "outputTokens": 102,
+      "resultTh": "หมวดน้ำท่วมขัง ระดับ 2 เร่งด่วน",
+      "error": null
+    },
+    {
+      "step": "retrieve",
+      "ticketId": "T-FX-02",
+      "complaintId": null,
+      "ms": 2,
+      "inputTokens": null,
+      "outputTokens": null,
+      "resultTh": "ไม่พบเรื่องที่อาจซ้ำ พบใบงานที่อาจเป็นต้นเหตุ 1 ใบ",
+      "error": null
+    },
+    {
+      "step": "verify",
+      "ticketId": "T-FX-02",
+      "complaintId": null,
+      "ms": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "resultTh": "ไม่มีเรื่องที่อาจซ้ำ จึงไม่ต้องตรวจ",
+      "error": null
+    },
+    {
+      "step": "rootCause",
+      "ticketId": "T-FX-02",
+      "complaintId": null,
+      "ms": 4050,
+      "inputTokens": 1190,
+      "outputTokens": 250,
+      "resultTh": "พบต้นเหตุ 1 รายการ: ท่อหน้าซอยอุดตัน",
+      "error": null,
+      "evidencePassed": 3,
+      "evidenceDropped": 0
+    },
+    {
+      "step": "impact",
+      "ticketId": "T-FX-02",
+      "complaintId": null,
+      "ms": 3610,
+      "inputTokens": 940,
+      "outputTokens": 150,
+      "resultTh": "อาจลามต่อ 1 ข้อ ควรพิจารณาเลื่อนระดับ",
+      "error": null
+    },
+    {
+      "step": "generate",
+      "ticketId": "T-FX-02",
+      "complaintId": null,
+      "ms": 2980,
+      "inputTokens": 860,
+      "outputTokens": 170,
+      "resultTh": "เสนองานลอกท่อทั้งแนวให้ฝ่ายโยธา",
+      "error": null
+    }
+  ],
+  "cost": {
+    "inputTokens": 3388,
+    "outputTokens": 672,
+    "complaintCount": 1,
+    "priceInputPerMTok": null,
+    "priceOutputPerMTok": null,
+    "costPerComplaint": null
+  },
+  "meta": {
+    "analyzedAt": "2026-11-30T10:05:00+07:00",
+    "model": "claude-opus-5-5"
+  }
+}

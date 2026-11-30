@@ -44,3 +44,5 @@ next-env.d.ts
 *.db
 *.db-journal
 !.env.example
+# ผลวิเคราะห์ของวันแข่ง (server เขียนเอง)
+/data/store/

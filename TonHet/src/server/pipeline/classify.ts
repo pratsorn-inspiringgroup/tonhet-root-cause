@@ -35,6 +35,8 @@ ${levelLines}
 - reason: เหตุผลภาษาไทย 1 ประโยค อ้างจากข้อความในเรื่อง
 - summaryTh: สรุปเรื่องเป็นภาษาไทย 1 ประโยค ไม่เกินราว 120 ตัวอักษร บอกว่าเกิดอะไร ที่ไหน ต้องเป็นภาษาไทยเสมอแม้เรื่องเดิมเป็นภาษาอื่น
 - detectedLang: รหัสภาษาของข้อความเดิมแบบ ISO 639-1 เช่น th, en, my
+- category: เลือกตามสิ่งที่ต้องส่งทีมไปแก้ ไม่ใช่ตามคำที่คล้ายกัน ถ้าไม่มีหมวดที่ตรงกับปัญหาจริง ให้ใช้ other
+- possibleCauses: ถ้าเรื่องนี้เป็นอาการหรือผลกระทบที่น่าจะเกิดจากปัญหาอื่นในบริเวณนั้น (เช่น รถติด เลนใช้ไม่ได้ ทางเดินถูกปิด มีกลิ่น) ให้ใส่หมวดที่อาจเป็นต้นเหตุ ไม่เกิน 3 หมวด รวมถึงสิ่งกีดขวางที่ทำให้เกิดอาการนั้นได้ ไม่ใส่หมวดของเรื่องนี้เอง ถ้าเรื่องนี้บอกตัวปัญหาเองอยู่แล้ว ให้เป็นรายการว่าง
 - ใช้เฉพาะข้อมูลที่ให้ ห้ามเพิ่มตัวเลข สถานที่ หรือรายละเอียดที่ไม่มีในข้อมูล`;
   return {
     system,
@@ -59,8 +61,9 @@ export async function classify(c: Complaint): Promise<ClassifyResult> {
       reason: { type: "string" },
       summaryTh: { type: "string" },
       detectedLang: { type: "string" },
+      possibleCauses: { type: "array", items: { type: "string", enum: categories } },
     },
-    required: ["isComplaint", "category", "urgency", "reason", "summaryTh", "detectedLang"],
+    required: ["isComplaint", "category", "urgency", "reason", "summaryTh", "detectedLang", "possibleCauses"],
     additionalProperties: false,
   };
 
@@ -79,6 +82,11 @@ export async function classify(c: Complaint): Promise<ClassifyResult> {
         if (typeof o[k] !== "string" || !(o[k] as string).trim()) throw new Error(`${k} ต้องเป็นข้อความที่ไม่ว่าง`);
       }
       if (!THAI.test(o.summaryTh as string)) throw new Error("summaryTh ต้องเป็นภาษาไทย");
+      if (!Array.isArray(o.possibleCauses)) throw new Error("possibleCauses ต้องเป็นรายการ");
+      // หมวดที่ไม่มีจริงหรือเป็นหมวดของเรื่องนี้เองถูกตัดทิ้ง
+      const possibleCauses = [...new Set(o.possibleCauses as string[])]
+        .filter((x): x is Category => categories.includes(x as Category) && x !== o.category)
+        .slice(0, 3);
       return {
         isComplaint: o.isComplaint,
         category: o.category as Category,
@@ -86,6 +94,7 @@ export async function classify(c: Complaint): Promise<ClassifyResult> {
         reason: (o.reason as string).trim(),
         summaryTh: (o.summaryTh as string).trim(),
         detectedLang: (o.detectedLang as string).trim().toLowerCase(),
+        possibleCauses: o.isComplaint ? possibleCauses : [],
       };
     },
   });

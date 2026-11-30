@@ -80,6 +80,29 @@ function near(s: AnalysisStore, a: Ticket, b: Ticket): boolean {
   return gap <= CAUSE_WINDOW_DAYS * 24 * HOUR;
 }
 
+/** ระยะห่าง (ม.) และเวลาห่างที่ใกล้ที่สุด (ชม.) ระหว่างสองใบงาน ส่งให้ AI ดูประกอบ */
+export function ticketGap(s: AnalysisStore, a: Ticket, b: Ticket): { distanceM: number | null; hoursApart: number | null } {
+  const d = a.location && b.location ? Math.round(distanceM(a.location, b.location)) : null;
+  const ta = ticketTime(s, a);
+  const tb = ticketTime(s, b);
+  const h = ta.length && tb.length ? Math.min(...ta.flatMap((x) => tb.map((y) => Math.abs(x - y)))) / HOUR : null;
+  return { distanceM: d, hoursApart: h === null ? null : Math.round(h * 10) / 10 };
+}
+
+/**
+ * หมวดที่อาจเป็นต้นเหตุของใบงาน: causedBy จากไฟล์ข้อมูล รวมกับหมวดที่ขั้นจัดหมวดเสนอ (possibleCauses)
+ * ทำให้ต้นเหตุข้ามหมวดที่ไฟล์ข้อมูลไม่ได้เขียนไว้ (เช่น อาการที่ผู้แจ้งไม่รู้สาเหตุ) ถูกส่งให้ AI ตัดสินได้
+ */
+function causeCategoriesOf(s: AnalysisStore, ref: Reference, t: Ticket): Set<Category> {
+  const out = new Set<Category>(ref.categories.find((c) => c.id === t.category)?.causedBy ?? []);
+  // ใบงานที่ AI บอกว่าเป็นอาการของปัญหาอื่น: ดูใบงานใกล้เคียงได้ทุกหมวด เพราะผู้แจ้งเห็นแค่ผล
+  // AI ขั้นจัดหมวดเห็นเรื่องเดียวจึงเดาหมวดต้นเหตุได้ไม่ครบ ให้ AI ขั้นหาต้นเหตุเป็นคนตัดสิน
+  const isSymptom = s.complaints.some((c) => t.complaintIds.includes(c.id) && (c.classification?.possibleCauses?.length ?? 0) > 0);
+  if (isSymptom) for (const c of ref.categories) out.add(c.id);
+  out.delete(t.category);
+  return out;
+}
+
 export interface CauseCandidate {
   causeTicketId: string;
   /** ใบงานที่อาจเป็นผลของ causeTicketId */
@@ -87,16 +110,16 @@ export interface CauseCandidate {
 }
 
 /**
- * คู่ที่อาจเป็นต้นเหตุ: หมวดของผลมี causedBy ชี้ไปที่หมวดของต้นเหตุ ไม่เกิน 300 ม. ภายใน 7 วัน
+ * คู่ที่อาจเป็นต้นเหตุ: หมวดของต้นเหตุอยู่ในหมวดที่อาจเป็นต้นเหตุของผล ไม่เกิน 300 ม. ภายใน 7 วัน
  * รวมผลทุกใบของต้นเหตุเดียวกันเป็น 1 ชุด ให้ AI ดูทีเดียว คืนเฉพาะชุดที่แตะใบงานที่เปลี่ยน
  */
 export function causeCandidates(s: AnalysisStore, ref: Reference, changed: Set<string>): CauseCandidate[] {
   const byCause = new Map<string, Set<string>>();
   for (const effect of s.tickets) {
-    const causes = ref.categories.find((c) => c.id === effect.category)?.causedBy ?? [];
-    if (!causes.length) continue;
+    const causes = causeCategoriesOf(s, ref, effect);
+    if (!causes.size) continue;
     for (const cause of s.tickets) {
-      if (cause.id === effect.id || !causes.includes(cause.category)) continue;
+      if (cause.id === effect.id || !causes.has(cause.category)) continue;
       if (!near(s, cause, effect)) continue;
       byCause.set(cause.id, (byCause.get(cause.id) ?? new Set()).add(effect.id));
     }
@@ -119,8 +142,8 @@ export interface SpreadHint {
 /** เตรียมข้อมูลให้ขั้นถ้ายังไม่แก้ (FR2.2 ส่วนท้าย) */
 export function spreadHint(s: AnalysisStore, ref: Reference, t: Ticket): SpreadHint {
   const categories = ref.categories.filter((c) => c.causedBy.includes(t.category)).map((c) => c.id);
-  const existingTicketIds = s.tickets
-    .filter((x) => x.id !== t.id && categories.includes(x.category) && near(s, t, x))
-    .map((x) => x.id);
-  return { categories, existingTicketIds };
+  // ใบงานใกล้กันที่หมวดของใบงานนี้อาจเป็นต้นเหตุ (จาก causedBy หรือ possibleCauses ของใบงานนั้น)
+  const existing = s.tickets.filter((x) => x.id !== t.id && causeCategoriesOf(s, ref, x).has(t.category) && near(s, t, x));
+  for (const x of existing) if (!categories.includes(x.category)) categories.push(x.category);
+  return { categories, existingTicketIds: existing.map((x) => x.id) };
 }

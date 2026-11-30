@@ -80,8 +80,14 @@ export function ReviewButtons({ linkId, status }: { linkId: string; status: Revi
         <span className="font-normal text-muted-foreground">· กดอีกปุ่มเพื่อเปลี่ยนคำตอบได้</span>
       </p>
 
-      <p role="status" className="min-h-0 text-lg font-medium text-success empty:hidden">
-        {saved}
+      {/* อยู่ใน DOM ตลอดเพื่อให้โปรแกรมอ่านหน้าจอประกาศ ตอนว่างหักระยะ gap ออก */}
+      <p role="status" className="flex items-center gap-2 text-lg font-medium empty:-mt-3">
+        {saved && (
+          <>
+            <Icon name="circleCheck" className="text-success" />
+            {saved}
+          </>
+        )}
       </p>
       {error && (
         <p role="alert" className="flex items-center gap-2 text-lg text-u1">

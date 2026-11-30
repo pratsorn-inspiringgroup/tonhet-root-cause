@@ -13,7 +13,7 @@ import { humanMessage } from "@/lib/api/errors";
 import type { ImportSource, Overview, TicketSummary } from "@/lib/api/types";
 import { baht, dateTime, num, relativeTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "ใบงาน" };
+export const metadata: Metadata = { title: "รายการใบงาน" };
 
 // หน้า / : นำเข้าไฟล์ + แถบความคืบหน้า + รายการใบงาน (หมวด ระดับ ช่องทาง จำนวนผู้แจ้ง) + ปุ่มรีเซ็ตเดโม
 // Signature: brand header block พร้อมแท็บ (Upwork) + stat band ลอยคร่อมขอบ (Stripe/Upwork)
@@ -174,9 +174,11 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           />
           <ul className="divide-y divide-border border-t border-border">
             {pending.map((c) => (
-              <li key={c.id} className="grid gap-1 px-5 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-4">
+              <li key={c.id} data-read="row" className="grid gap-1 px-5 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-4">
                 <div className="min-w-0">
-                  <p className="truncate text-lg">{c.text}</p>
+                  <p lang={c.lang} className="truncate text-lg">
+                    {c.text}
+                  </p>
                   <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted-foreground">
                     <span className="font-semibold tabular-nums text-foreground">{c.id}</span>
                     <ChannelLabel channel={c.channel} />

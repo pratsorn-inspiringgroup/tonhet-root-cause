@@ -18,7 +18,11 @@ import { baht, num } from "@/lib/format";
 import { CATEGORIES } from "@/lib/reference";
 import { shouldSuggestEscalate } from "@/lib/rules";
 
-export const metadata: Metadata = { title: "ใบงาน" };
+// ชื่อแท็บไม่ซ้ำกันทุกใบงาน ใช้รหัสจาก URL จึงไม่ต้องโหลดข้อมูลเพิ่ม (หน้านี้รอคำขอผ่าน connection() อยู่แล้ว)
+export async function generateMetadata({ params }: PageProps<"/tickets/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  return { title: `ใบงาน ${id}` };
+}
 
 // หน้า /tickets/[id]: เรื่องที่รวมเข้ามา, ต้นเหตุ, ถ้ายังไม่แก้, งานแก้ทั้งจุด, ปุ่มยืนยัน/ไม่ใช่, แผงขั้นตอน AI
 
@@ -137,7 +141,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
       </StatBand>
 
       {failed && (
-        <Card role="alert" className="mt-6 flex flex-wrap items-center gap-4 p-5">
+        <Card role={running ? "status" : "alert"} className="mt-6 flex flex-wrap items-center gap-4 p-5">
           <span
             className={
               running

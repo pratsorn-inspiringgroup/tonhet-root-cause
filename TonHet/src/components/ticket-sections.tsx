@@ -158,7 +158,7 @@ export function CauseSection({ d }: { d: TicketDetail }) {
 
               <EvidenceList link={link} />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
                 <span className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
                   <ReviewBadge status={link.review.status} />
                   {link.review.at && <time dateTime={link.review.at}>{dateTime(link.review.at)}</time>}

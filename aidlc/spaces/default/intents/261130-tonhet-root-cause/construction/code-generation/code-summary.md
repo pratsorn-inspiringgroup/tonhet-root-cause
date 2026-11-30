@@ -1,47 +1,34 @@
-# Code Summary: สัญญากลางของ TonHet
+# Code Summary: ใช้สัญญาของทีมเป็นหลัก (รอบแก้ตามคำขอ)
 
-รอบนี้สร้างเฉพาะสัญญา ชนิดข้อมูล ตัวอย่าง response และรายการงาน ตามที่ผู้ใช้สั่ง ยังไม่มีโค้ดแอปที่ทำงานจริง และไม่ได้แก้ไฟล์เดิมใน `TonHet/src/`
+ผู้ใช้ขอให้รอบนี้รวมสัญญาไว้ที่ของทีม ลบชุดที่ซ้ำ เพิ่มกติกา และแก้ TASKS.md แล้วพักงานไว้ก่อน Build and Test ยังไม่มีโค้ดแอปใหม่
 
-## ไฟล์ที่สร้าง
+## ไฟล์ที่เปลี่ยน
 
-| ไฟล์ | เนื้อหา |
+| ไฟล์ | สิ่งที่เปลี่ยน |
 |---|---|
-| `TonHet/src/shared/types.ts` | ค่าคงที่และป้ายภาษาไทย (`CHANNEL_LABEL_TH`, `STEP_LABEL_TH`, `REVIEW_LABEL_TH`), ชนิดของเรื่อง ใบงาน ต้นเหตุ ผลถ้าไม่แก้ บันทึกขั้น ที่เก็บผล และ request/response/error ของทุก endpoint |
-| `TonHet/contracts/api.md` | กติการ่วม, ตาราง error, รูปแบบไฟล์นำเข้า, `summaryTh`, รูปแบบผลต้นเหตุ, รูปแบบผลถ้าไม่แก้, endpoint 11 ตัว, กติกา fixtures กับ `NEXT_PUBLIC_USE_MOCK`, วิธีตรวจสัญญา |
-| `TonHet/contracts/fixtures/*.json` | 13 ไฟล์: 11 ไฟล์ตาม endpoint, `errors.json`, `sample-import.json` |
-| `TonHet/contracts/tsconfig.json` | ตรวจเฉพาะ `contracts/` และ `src/shared/` |
-| `TonHet/contracts/fixtures.typecheck.ts` | ตรวจ fixture ทุกไฟล์กับชนิดใน `types.ts` |
-| `TonHet/contracts/fixtures.test.mjs` | test 6 ข้อด้วย `node:test` |
-| `TASKS.md` | งานของบุ้ค (B) และคิว (Q) เรียงตามลำดับสร้าง 6 ขั้นใน intent.md ทุกงานอ้าง FR/NFR และมีหัวข้อ Bugs |
-
-ติดตั้ง dependency ของ `TonHet/` ด้วย `npm ci --prefix TonHet` (363 package, 0 vulnerabilities) ไม่เพิ่ม package ใหม่
+| `TonHet/docs/api-draft.md` | หัวไฟล์บอกว่าไฟล์นี้กับ `src/lib/api/types.ts` เป็นสัญญาหลัก, การอ้าง fixtures ชี้ไปที่ `src/lib/api/mock/`, เพิ่มหัวข้อ `USE_MOCK`, R-01 (หัวข้อ 3.9: `POST /api/reset` แบบ `{ "scope": "all", "confirm": true }`, ชุดตั้งต้นคือ `bangna-multichannel.json` เท่านั้น และลำดับเตรียมเครื่องวันแข่ง), R-02 (หัวข้อ 3.2), R-03 (หัวข้อ 5.2 กติการวมใบงาน), R-04 (หัวข้อ 3.3), R-05 ในตาราง error และกติกาที่ย้ายมาจาก `contracts/api.md` |
+| `TonHet/src/app/api/ai/health/route.ts` | ข้อความ `INTERNAL` เป็น "ระบบขัดข้อง กดลองใหม่" (R-05) |
+| `TASKS.md` | อ้างสัญญาของทีมและใช้ชื่อ endpoint ของทีม, ข้อมูลอยู่ที่ `TonHet/data/`, เพิ่มงาน R-01 (B5.1), R-03 (B2.3, B3.1), R-04 (B3.4), R-02 ตัดสินแล้ว (B1.11), R-05 เสร็จแล้ว (B5.6), `/developers` เป็นงานของคิว (Q6.1), ป้ายภาษาไทยใช้ `src/lib/reference.ts` และ `badges.tsx` ที่มีอยู่ (R-07), เก็บหัวข้อ Bugs |
+| `TonHet/src/shared/` | ลบแล้ว |
+| `TonHet/contracts/` | ลบแล้ว (api.md, fixtures 13 ไฟล์, tsconfig, typecheck และไฟล์ test) |
 
 ## การตัดสินใจหลัก
 
-- response ที่สำเร็จเป็น `{ ok: true, ...ข้อมูล }` ชั้นเดียว ตามแบบของ `/api/ai/health` ที่มีอยู่ ส่วน error เป็น `{ ok: false, code, message }` AI ล้มเหลวทุก code แสดง "AI ไม่ตอบ กดลองใหม่"
-- `ImpactItem` เป็น union ที่บังคับว่าข้อ "ลามไปแล้ว" ต้องมี `existingTicketId` ส่วน `suggestEscalation` เป็นค่าที่โค้ดคำนวณ ไม่ให้ AI ตอบเอง
-- `FixProposal.readyToDispatch` เป็น true เมื่อเจ้าหน้าที่ยืนยันความเชื่อมโยงครบทุกรายการแล้ว (FR5.6)
-- ชุดตั้งต้นคือการนำเข้าครั้งแรกตอนที่ยังไม่มีผลตั้งต้น pipeline จึงรู้ว่าเรื่องไหนเป็นชุดตั้งต้นโดยไม่ต้องอ่านเฉลย
-- `EvalResult` มีแต่ตัวเลขและใช้ชื่อ `target` แทนคำของเฉลย เพื่อไม่ให้ `check:rules` จับ
-- fixtures แต่งใหม่ทั้งหมด รหัสเรื่องเป็น `FX-` ทั้งหมด ใช้เฉพาะตอน `NEXT_PUBLIC_USE_MOCK=true` และห้ามใช้เป็นทางสำรองตอน AI ไม่ตอบ
+- ใช้ชื่อ `USE_MOCK` ตามที่โค้ดของทีม (`src/lib/api/index.ts`, `.env.example`) ใช้อยู่ แทน `NEXT_PUBLIC_USE_MOCK`
+- การล้างข้อมูลทั้งหมด (R-01) เรียกด้วยคำสั่งตอนเตรียมเครื่อง ไม่มีปุ่มบนหน้าเว็บ จึงไม่ต้องแก้ `types.ts` ของทีม
+- ใช้ error code `CONFIRM_REQUIRED` ที่ทีมมีอยู่กับการล้างข้อมูล ไม่เพิ่ม code ใหม่
+- เก็บ endpoint `POST /api/complaints/{id}/retry` ของทีมไว้ และเพิ่มกติกาว่าการนำเข้าไฟล์เดิมซ้ำจะวิเคราะห์เรื่องที่ค้างใหม่ (R-02)
 
 ## ผลทดสอบ
 
-- `node TonHet/node_modules/typescript/bin/tsc --noEmit -p TonHet/contracts/tsconfig.json` ผ่าน (exit 0) และนักพัฒนาลองใส่ fixture ผิดชนิดแล้วพบว่าคำสั่งนี้จับได้
-- `node --test TonHet/contracts/fixtures.test.mjs` ผ่าน 6 จาก 6 ข้อ
+- `npm --prefix TonHet run typecheck` ผ่าน ทั้งก่อนและหลังลบ `TonHet/src/shared/` และ `TonHet/contracts/`
+- `npm --prefix TonHet run lint -- src/app/api/ai/health/route.ts` ผ่าน
 
-ข้อจำกัด: การตรวจชนิดจาก JSON จับฟิลด์ที่ขาด ชื่อผิด และชนิดพื้นฐานผิดได้ แต่จับค่าที่อยู่นอกชุด (เช่น `channel` ที่สะกดผิด) ไม่ได้ test ข้อ 4 และ 5 จึงตรวจค่าของ `channel` และ `status` ของผลถ้าไม่แก้แทน
+รอบนี้ไม่ได้เพิ่ม test ใหม่ และ test ของรอบก่อน (`TonHet/contracts/fixtures.test.mjs`) ถูกลบไปพร้อม `contracts/` ตามคำขอ
 
-ไม่มี test ที่เขียนไว้แล้วแต่ไม่ได้รัน
+## เรื่องที่ยังค้าง
 
-## เรื่องที่ต้องให้เต๋าตัดสิน (อยู่ใน TASKS.md แล้ว)
-
-- ยังไม่มี endpoint สำหรับวิเคราะห์ใหม่เฉพาะเรื่องที่ค้าง "รอวิเคราะห์" (FR1.6) (TASKS B1.10)
-- `check:rules` จะ fail กับโค้ดเดิม เพราะข้อความ log ใน `TonHet/src/app/api/ai/health/route.ts` บรรทัด 33 มีคำต้องห้ามอยู่ข้างใน (TASKS B5.4)
-- `check:rules` ควรยกเว้นทั้ง `src/app/eval/` และ `src/app/api/eval/` หรือไม่ (TASKS B5.3)
-- `.gitignore` ที่รากยังไม่มี `.env*` มีแค่ใน `TonHet/.gitignore` (TASKS B5.5)
-- path ของ `data/` และที่เก็บไฟล์ผลวิเคราะห์ เสนอให้ใช้ env `TONHET_DATA_DIR` (TASKS B1.4)
-
-## ที่ต่างจากแผน
-
-- ไม่ได้เพิ่ม `CATEGORY_LABEL_TH` และป้ายระดับลงใน `types.ts` เพราะแผนไม่ได้ขอ หน้าเว็บต้องใช้ชื่อไทยจาก intent.md เอง
+- สัญญาสองไฟล์ของทีมยังไม่ตรงกัน: `TonHet/src/lib/api/http.ts` เรียก `/api/overview`, `/api/import/sources`, `/api/import/{jobId}`, `/api/tickets/{id}/analyze`, `/api/demo/reset`, `/api/demo/reanalyze` ซึ่งไม่มีใน `api-draft.md` และชื่อฟิลด์ก็ต่างกัน (เช่น `CauseLink` กับ `RootCauseLink`, `fix.work` กับ `fix.task`) ต้องให้เต๋าตัดสินว่าจะแก้ฝั่งไหน (TASKS Q1.1)
+- R-03 ยังไม่ได้กำหนดว่าถ้าเรื่องใหม่ทำให้ใบงานเดิม 2 ใบรวมเป็นใบเดียว จะใช้รหัสของใบไหน (api-draft.md หัวข้อ 6 ข้อ 10)
+- log `"[ai/health] unexpected"` ที่บรรทัด 33 ของ `route.ts` จะทำให้ `check:rules` fail (TASKS B5.5)
+- comment บรรทัด 2 ของ `TonHet/src/lib/api/types.ts` ยังพูดถึง `shared/types.ts` ไม่ได้แก้ เพราะผู้ใช้ไม่ได้ให้แตะไฟล์นี้

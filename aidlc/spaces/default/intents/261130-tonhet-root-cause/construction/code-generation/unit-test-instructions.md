@@ -1,39 +1,34 @@
-# Unit Test Instructions: สัญญากลางของ TonHet
+# Unit Test Instructions: ใช้สัญญาของทีมเป็นหลัก
 
 ## Test framework
 
-- ตรวจชนิดด้วย TypeScript ที่อยู่ใน `TonHet/node_modules` (ติดตั้งตอน Step 1 ด้วย `npm ci --prefix TonHet`)
-- test ด้วย `node:test` ที่มากับ Node 24 ไม่ต้องติดตั้งอะไรเพิ่ม
+รอบนี้ไม่เพิ่ม test ใหม่ เพราะไม่มีโค้ดใหม่ที่ทำงานจริง (แก้แค่สัญญา ลบไฟล์ที่ซ้ำ และแก้ข้อความ error 1 จุด) จึงใช้การตรวจที่โปรเจกต์มีอยู่แล้วเพื่อยืนยันว่าการลบไฟล์และการแก้ข้อความไม่ทำให้โค้ดของทีมพัง
 
-## คำสั่งรัน (เฉพาะงานรอบนี้ รันจากรากของ repo)
+dependency ติดตั้งไว้แล้วใน `TonHet/node_modules` จากรอบก่อน
 
-1. ตรวจชนิดของ fixtures เทียบกับ `types.ts`:
+## คำสั่งรัน (รันจากรากของ repo)
 
-   ```
-   node TonHet/node_modules/typescript/bin/tsc --noEmit -p TonHet/contracts/tsconfig.json
-   ```
-
-2. test โครงสร้างของ fixtures:
+1. ตรวจชนิดของโปรเจกต์ `TonHet/`:
 
    ```
-   node --test TonHet/contracts/fixtures.test.mjs
+   npm --prefix TonHet run typecheck
    ```
 
-## สิ่งที่ test ครอบคลุม
+2. lint ไฟล์ที่แก้ในรอบนี้:
 
-- fixture ทุกไฟล์ตรงกับชนิดใน `TonHet/src/shared/types.ts` (คำสั่ง 1)
-- endpoint ทุกตัวใน `api.md` มีไฟล์ fixture
-- ไม่มี key `expected` หรือ `rootCauseLinks` ใน fixture
-- ไม่มีรหัสเรื่อง `RPT-` หรือ `LIVE-` ใน fixture
-- `sample-import.json` มีฟิลด์บังคับครบและมีแค่ฟิลด์ที่อนุญาต
-- ผลถ้าไม่แก้ไม่เกิน 3 ข้อ และทุกข้อที่เป็น "ลามไปแล้ว" มี `existingTicketId`
-- ทุกเรื่องที่จัดหมวดแล้วมี `summaryTh`
+   ```
+   npm --prefix TonHet run lint -- src/app/api/ai/health/route.ts
+   ```
+
+## สิ่งที่ตรวจ
+
+- หลังลบ `TonHet/src/shared/` และ `TonHet/contracts/` แล้วไม่มี import ที่เสีย (คำสั่ง 1)
+- `route.ts` ที่แก้ข้อความยังผ่าน type และ lint (คำสั่ง 1 และ 2)
 
 ## Coverage
 
-แผนงาน poc ไม่มีเกณฑ์ coverage รอบนี้ไม่มีโค้ดที่ทำงานจริง จึงไม่วัด coverage
+แผนงาน poc ไม่มีเกณฑ์ coverage และรอบนี้ไม่วัด coverage
 
-## Mocking และข้อมูลทดสอบ
+## ข้อมูลทดสอบ
 
-- fixtures เป็นข้อมูลสมมติที่แต่งใหม่ ใช้รหัส `FX-` ทั้งหมด
-- ห้ามคัดลอกค่ามาจาก `data/A_fix_it_copilot.mock.json` ส่วน `expected` หรือ `rootCauseLinks`
+ไม่ใช้ข้อมูลทดสอบ

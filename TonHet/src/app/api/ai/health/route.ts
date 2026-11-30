@@ -31,6 +31,6 @@ export async function POST() {
       );
     }
     console.error("[ai/health] unexpected", e);
-    return Response.json({ ok: false, code: "INTERNAL", message: "ระบบขัดข้อง" }, { status: 500 });
+    return Response.json({ ok: false, code: "INTERNAL", message: "ระบบขัดข้อง กดลองใหม่" }, { status: 500 });
   }
 }

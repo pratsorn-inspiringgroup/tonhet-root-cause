@@ -1,60 +1,56 @@
-# Code Generation Plan: สัญญากลางของ TonHet (contracts, types, fixtures, TASKS)
+# Code Generation Plan: ใช้สัญญาของทีมเป็นหลัก (รอบแก้ตามคำขอ)
 
 ## Summary
 
-- Builds: สัญญา API, ชนิดข้อมูลกลาง, ตัวอย่าง response ของทุก endpoint และรายการงานของทีม ยังไม่เขียนโค้ดแอป
-- Touches: `TonHet/contracts/api.md`, `TonHet/src/shared/types.ts`, `TonHet/contracts/fixtures/*.json`, `TonHet/contracts/tsconfig.json`, `TonHet/contracts/fixtures.typecheck.ts`, `TonHet/contracts/fixtures.test.mjs`, `TASKS.md`
-- Tests: ตรวจชนิดของ fixtures กับ `types.ts` 1 ชุด และ test ด้วย `node --test` 6 ข้อ
+- Builds: รวมสัญญาไว้ที่ของทีม (`TonHet/docs/api-draft.md` และ `TonHet/src/lib/api/types.ts`) ลบชุดที่ซ้ำ เพิ่มกติกา R-01 R-03 R-04 แก้ข้อความ error และแก้ TASKS.md
+- Touches: ลบ `TonHet/src/shared/` และ `TonHet/contracts/`, แก้ `TonHet/docs/api-draft.md`, `TonHet/src/app/api/ai/health/route.ts`, `TASKS.md`
+- Tests: รัน typecheck และ lint ของโปรเจกต์ `TonHet/` ที่มีอยู่ ไม่เพิ่ม test ใหม่
 
 ## ขอบเขต
 
-ผู้ใช้สั่งให้รอบนี้สร้างแค่ 4 อย่าง แล้วหยุดรออนุมัติ:
+ผู้ใช้ขอแก้ที่จุดอนุมัติของรอบก่อนดังนี้ ทำแค่นี้แล้วพักงาน ยังไม่ไป Build and Test:
 
-- `TonHet/contracts/api.md` ต้องมีทุก endpoint, รูปแบบไฟล์นำเข้า, รูปแบบผลต้นเหตุ, รูปแบบผลถ้าไม่แก้ และ `summaryTh`
-- `TonHet/src/shared/types.ts`
-- `TonHet/contracts/fixtures/*.json` เป็นตัวอย่าง response ของทุก endpoint ใช้เฉพาะตอน `NEXT_PUBLIC_USE_MOCK=true` ห้ามใช้เป็นทางสำรองตอน AI ไม่ตอบ และห้ามเอาค่ามาจาก `expected`
-- `TASKS.md` ที่รากของ repo แบ่งงานของบุ้ค (`src/app/api`, `src/server`) กับคิว (หน้าเว็บ, components) เรียงตามลำดับสร้างใน intent.md และมีหัวข้อ Bugs
+1. สัญญาหลักคือของทีม: `TonHet/docs/api-draft.md` และ `TonHet/src/lib/api/types.ts` เพราะหน้าเว็บใช้อยู่แล้ว
+2. ลบ `TonHet/src/shared/types.ts` และ `TonHet/contracts/` ที่ซ้ำ ถ้ามีกติกาที่ `api-draft.md` ยังไม่มี ให้ย้ายไปใส่ใน `api-draft.md`
+3. เพิ่มกติกาใน `api-draft.md`: R-01, R-03, R-04 ตามข้อความของผู้ใช้
+4. R-02 ยอมรับ (เรื่องที่ค้างรอวิเคราะห์ให้นำเข้าไฟล์เดิมซ้ำ), R-05 แก้ข้อความเป็น "ระบบขัดข้อง กดลองใหม่", R-06 ย้าย `/developers` ไปเป็นงานของคิว, R-07 ใช้ป้ายภาษาไทยที่หน้าเว็บมีอยู่แล้ว
+5. แก้ `TASKS.md` ให้อ้างสัญญาของทีม แล้ว commit, push และพักงาน
 
-ไม่แก้โค้ดที่มีอยู่ใน `TonHet/src/` (เช่น `ai.ts`, `page.tsx`, `layout.tsx`) งานแก้เหล่านั้นถูกเขียนเป็นรายการใน `TASKS.md` แทน
+ไม่แก้ `TonHet/src/lib/api/types.ts` และโค้ดหน้าเว็บของทีม นอกจากที่ข้อ 4 สั่ง
 
 ## Steps
 
-- [x] Step 1: ติดตั้ง dependency ของ `TonHet/` ด้วย `npm ci --prefix TonHet` จาก `package-lock.json` ที่ทีมมีอยู่ เพื่อให้มี TypeScript ไว้รัน test ของ Step 6 (ไม่เพิ่ม package ใหม่)
-- [x] Step 2: สร้าง `TonHet/src/shared/types.ts` (FR1-FR8, NFR3) ชนิดข้อมูลที่ต้องมีและที่มา:
-  - `Channel`, `CHANNEL_LABEL_TH` (FR1.1, FR5.2), `Category`, `ImpactCategory`, `Urgency`, `Confidence`, `Likelihood`, `Within`, `ImpactStatus` (FR2.1, FR2.4, FR2.5)
-  - `PipelineStep`, `STEP_LABEL_TH` (FR5.7)
-  - `ComplaintInput` ที่มีเฉพาะฟิลด์ใน FR1.1, `ComplaintForAi` ที่มีแค่ 6 ฟิลด์ (NFR3), `SkippedComplaint` (FR1.2)
-  - `Classification` มี `isComplaint`, `category`, `urgency`, `reason`, `summaryTh`, `detectedLang` (FR2.1)
-  - `Complaint` มี `status` (`pending` = รอวิเคราะห์, FR1.6), `isBaseline` (FR6.2), `ticketId`, `error`
-  - `Ticket`, `MergeDecision` (FR2.3, FR5.1, FR5.2) โดย `location` ใช้กับแผนที่ (FR5.8)
-  - `RootCauseLink`, `EvidenceRef`, `FixProposal`, `ReviewStatus`, `REVIEW_LABEL_TH`, `RootCauseInsufficient` (FR2.4, FR3.1, FR3.4, FR5.5, FR5.6)
-  - `ImpactItem`, `ImpactResult` ที่เป็น "ข้อมูลไม่พอ" ได้ และมี `suggestEscalation` (FR2.5, FR3.2, FR5.4)
-  - `StepLog`, `CostSummary` (FR7.1, FR7.2)
-  - `AnalysisStore` ที่มี `analyzedAt` และ `model` (FR8.1)
-  - ชนิดของ request และ response ของทุก endpoint, `ApiError` และ `ApiErrorCode` (FR8.3)
-  - `EvalResult` ที่มีแต่ตัวเลข ไม่มีชนิดของเฉลย (FR6.1, FR6.3)
-- [x] Step 3: เขียน `TonHet/contracts/api.md` (FR1-FR10, NFR1-NFR4):
-  - กติการ่วม: base path, รูปแบบ error, ข้อความ error ภาษาคน, timeout, กติกา `NEXT_PUBLIC_USE_MOCK`
-  - รูปแบบไฟล์นำเข้าพร้อมตารางฟิลด์ ตัวอย่าง และกติกาข้ามเรื่องหรือตัดฟิลด์ (FR1.1-FR1.4)
-  - ผลของขั้นจัดหมวดรวม `summaryTh` (FR2.1), รูปแบบผลต้นเหตุ (FR2.4, FR3.1), รูปแบบผลถ้าไม่แก้ (FR2.5, FR3.2)
-  - ทุก endpoint: `GET /api/import/files`, `POST /api/import`, `GET /api/import/{jobId}`, `GET /api/tickets`, `GET /api/tickets/{id}`, `POST /api/tickets/{id}/reanalyze`, `POST /api/links/{linkId}/review`, `POST /api/demo/reset`, `POST /api/demo/reanalyze-all`, `GET /api/eval`, `POST /api/ai/health` แต่ละตัวมี request, response, error และชื่อไฟล์ fixture
-- [x] Step 4: สร้าง `TonHet/contracts/fixtures/` ไฟล์ละ 1 endpoint ได้แก่ `import-files.json`, `import-start.json`, `import-progress.json`, `tickets.json`, `ticket-detail.json`, `ticket-reanalyze.json`, `link-review.json`, `demo-reset.json`, `demo-reanalyze-all.json`, `eval.json`, `ai-health.json` และเพิ่ม `errors.json` (ตัวอย่าง error ทุก code) กับ `sample-import.json` (ตัวอย่างไฟล์นำเข้า) ข้อมูลเป็นของสมมติที่แต่งใหม่ รหัสเรื่องใช้ `FX-` ทั้งหมด ไม่ใช้รหัส `RPT-`/`LIVE-` และไม่เอาค่ามาจาก `expected` หรือ `rootCauseLinks`
-- [x] Step 5: สร้าง `TASKS.md` ที่รากของ repo มี 2 ส่วน (บุ้ค: `TonHet/src/app/api`, `TonHet/src/server` / คิว: หน้าเว็บใน `TonHet/src/app`, `TonHet/src/components`) เรียงตามลำดับสร้าง 6 ขั้นใน intent.md โดยแต่ละงานอ้างรหัส FR/NFR ใส่งานแก้โค้ดเดิมที่ requirements กำหนด (อ่านโมเดลจาก env, ข้อความ error ตาม FR8.3, ย้ายแผนที่ออกจากหน้า `/` ไปไว้ที่ `/tickets/[id]`) และมีหัวข้อ Bugs ที่ยังว่าง
-- [x] Step 6: เขียน test แล้วรัน
-  - `TonHet/contracts/tsconfig.json` ให้ตรวจเฉพาะ `contracts/` และ `src/shared/`
-  - `TonHet/contracts/fixtures.typecheck.ts` import fixture ทุกไฟล์แล้วตรวจด้วย `satisfies` กับชนิดใน `types.ts`
-  - `TonHet/contracts/fixtures.test.mjs` (ใช้ `node:test`) มี 6 ข้อ: (1) endpoint ทุกตัวใน `api.md` มีไฟล์ fixture (2) fixture ไม่มี key `expected` หรือ `rootCauseLinks` (3) ไม่มีรหัส `RPT-` หรือ `LIVE-` (4) `sample-import.json` มีฟิลด์บังคับครบและมีแค่ฟิลด์ที่อนุญาต (5) ผลถ้าไม่แก้ไม่เกิน 3 ข้อ และทุกข้อที่เป็น "ลามไปแล้ว" มี `existingTicketId` (6) `summaryTh` มีในทุกเรื่องที่จัดหมวดแล้ว
-- [x] Step 7: เขียน `code-summary.md` และ `traceability.json` ของขั้นนี้
+- [x] Step 1: เทียบ `TonHet/contracts/api.md` กับ `TonHet/docs/api-draft.md` และ `TonHet/src/lib/api/types.ts` แล้วจดกติกาที่สัญญาของทีมยังไม่มี เช่น กติกา `NEXT_PUBLIC_USE_MOCK` (ข้อมูลตัวอย่างใช้เฉพาะตอนเปิดโหมดนี้ ห้ามใช้เป็นทางสำรองตอน AI ไม่ตอบ และห้ามเอาค่ามาจากเฉลย), การตัดฟิลด์นอกรายการตอนนำเข้า, ฟิลด์ 6 ตัวที่ส่งให้ AI, การเช็กหลักฐาน, ป้าย "ควรพิจารณาเลื่อนระดับ" กติกาไหนที่ทีมมีแล้ว ไม่ต้องเพิ่มซ้ำ
+- [x] Step 2: แก้ `TonHet/docs/api-draft.md`
+  - เปลี่ยนหมายเหตุสถานะด้านบนว่าไฟล์นี้คือสัญญาหลัก แทนข้อความเดิมที่อ้าง `contracts/api.md` และ `shared/types.ts` และเปลี่ยนทุกที่ที่อ้าง `contracts/fixtures/` ให้ชี้ไปที่ mock ของทีมใน `TonHet/src/lib/api/mock/`
+  - ใส่กติกาที่จดไว้ใน Step 1
+  - R-01: ชุดตั้งต้นคือการนำเข้า `bangna-multichannel.json` เท่านั้น และต้องมีทางล้างข้อมูลทั้งหมดก่อนนำเข้าชุดตั้งต้นในวันแข่ง ให้เขียนเป็นกติกาและเป็นรายการใน endpoint โดยใช้ชื่อที่เข้ากับ endpoint เดิมของทีม (เช่น `POST /api/reset` ที่รับ `{ "scope": "all", "confirm": true }`)
+  - R-03: เรื่องใหม่ที่รวมเข้าใบงานเดิมใช้รหัสใบงานเดิม ระดับของใบงานคือระดับที่เร่งด่วนที่สุดในใบงาน และคู่ต้นเหตุเดิมเก็บเป็นความเชื่อมโยงเดียว
+  - R-04: run จะเป็น done ก็ต่อเมื่อทุกใบงานที่เปลี่ยนรันครบทุกขั้นแล้ว
+  - R-02: เขียนว่าการนำเข้าไฟล์เดิมซ้ำจะวิเคราะห์เรื่องที่ค้างรอวิเคราะห์ใหม่ โดยไม่ลบ endpoint `POST /api/complaints/{id}/retry` ที่ทีมมีอยู่
+  - R-06: ถ้าไฟล์ระบุผู้ทำหน้า `/developers` ให้เปลี่ยนเป็นคิว
+- [x] Step 3: แก้ข้อความ `INTERNAL` ใน `TonHet/src/app/api/ai/health/route.ts` จาก "ระบบขัดข้อง" เป็น "ระบบขัดข้อง กดลองใหม่" (R-05) และแก้ตารางหรือตัวอย่าง error ใน `api-draft.md` ให้ตรงกัน
+- [x] Step 4: ลบ `TonHet/src/shared/` (มีแค่ `types.ts`) และ `TonHet/contracts/` ทั้งโฟลเดอร์ ด้วย `git rm -r TonHet/src/shared TonHet/contracts` หลังลบแล้ว ค้นใน `TonHet/src/` ให้แน่ใจว่าไม่มีไฟล์ไหน import ของที่ถูกลบ
+- [x] Step 5: แก้ `TASKS.md`
+  - ให้ทุกงานอ้าง `TonHet/docs/api-draft.md` และ `TonHet/src/lib/api/types.ts` แทน `contracts/` และ `shared/` และใช้ชื่อ endpoint ตามสัญญาของทีม
+  - ย้าย `/developers` ไปเป็นงานของคิว (R-06)
+  - เพิ่มงาน R-01 (ล้างข้อมูลทั้งหมด และกำหนดชุดตั้งต้น) R-03 และ R-04 ให้บุ้ค
+  - เขียนว่า R-02 ใช้การนำเข้าไฟล์เดิมซ้ำ และงาน R-05 เสร็จแล้ว
+  - งานป้ายภาษาไทยให้ใช้ป้ายที่หน้าเว็บมีอยู่แล้ว (R-07)
+  - เปลี่ยน path ของข้อมูลจำลองเป็น `TonHet/data/` ตามที่ทีมวางไว้
+  - เก็บหัวข้อ Bugs ไว้
+- [x] Step 6: รัน typecheck และ lint ของ `TonHet/` ตาม `unit-test-instructions.md`
+- [x] Step 7: แก้ `code-summary.md` และ `traceability.json` ของขั้นนี้
 
 ## Traceability
 
 | Step | Requirement |
 |---|---|
-| Step 2 | FR1.1-FR1.6, FR2.1-FR2.6, FR3.1-FR3.4, FR5.1-FR5.8, FR6.1-FR6.3, FR7.1-FR7.2, FR8.1, FR8.3, NFR3 |
-| Step 3 | FR1-FR10, NFR1-NFR4 |
-| Step 4 | FR1-FR8, FR6.3 (ห้ามใช้ค่าจากเฉลย) |
-| Step 5 | ลำดับสร้างใน intent.md, FR1-FR10, NFR1-NFR8 |
-| Step 6 | NFR2 (ผลต้องตรง schema), FR6.3 |
+| Step 1-2 | FR1.1-FR1.6, FR2.3, FR2.4, FR2.7, FR3.1-FR3.4, FR4.2, FR5.4, NFR3 |
+| Step 3 | FR8.3 |
+| Step 4 | คำขอของผู้ใช้ข้อ 2 |
+| Step 5 | ลำดับสร้างใน intent.md, FR1-FR10 |
+| Step 6 | NFR5 |
 
 ## Testing Contract
 

@@ -1047,3 +1047,311 @@
 **Testing Contract**: sha256:615d0f211ddcd07aebccb0dd6a68c9e4b811c5fab93b04a37004687ace5379de
 
 ---
+
+## Change Accepted
+**Timestamp**: 2026-11-30T04:33:35Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Checkpoint**: review-receipt
+**Changed**: TonHet/.env.example, TonHet/data/A_fix_it_copilot.mock.json, TonHet/data/import/bangna-live.json, TonHet/data/import/bangna-multichannel.json, TonHet/data/import/weird-broken.json, TonHet/data/import/weird.json, TonHet/docs/api-draft.md, TonHet/src/app/actions.ts, TonHet/src/app/error.tsx, TonHet/src/app/eval/loading.tsx (and 40 more)
+**Recorded**: a6a994ff507e7dfaae6346d2732171bff479a1e614a44db4c820a7684c77d090
+**Current**: 631f586db871e9ddcf8804ca7fbacf6970644786772ec408e9bc96b37e5014d3
+**Details**: TonHet/.env.example, TonHet/data/A_fix_it_copilot.mock.json, TonHet/data/import/bangna-live.json, TonHet/data/import/bangna-multichannel.json, TonHet/data/import/weird-broken.json, TonHet/data/import/weird.json, TonHet/docs/api-draft.md, TonHet/src/app/actions.ts, TonHet/src/app/error.tsx, TonHet/src/app/eval/loading.tsx (and 40 more) changed after the Code Generation review; carrying on.
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-30T04:33:36Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md=not-run; required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/unit-test-instructions.md=not-run; required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-summary.md=not-run; required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/traceability.json=not-run; traceability@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/traceability.json=not-run
+**Open Decisions**: 0
+**Question Id**: 19f68bcf
+**Question Type**: gate
+**Question Chat**: sess_13d92ab7-977e-439f-bf65-f966655fcb05
+**Question Shows**: sha256:b363019dd7b5119b7a2229eee89918caba29e878c0a733447e1ffc15f3f0de4b
+
+---
+
+## Session Resume
+**Timestamp**: 2026-11-30T04:36:59Z
+**Event**: SESSION_RESUMED
+**Source**: resume
+**Session**: sess_13d92ab7-977e-439f-bf65-f966655fcb05
+
+---
+
+## Human Turn
+**Timestamp**: 2026-11-30T04:36:59Z
+**Event**: HUMAN_TURN
+**Session**: sess_13d92ab7-977e-439f-bf65-f966655fcb05
+**Origin**: person
+**Source**: typed
+**Message Id**: 4d977cb3
+**Open Questions**: 19f68bcf
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"8259d567fc9015dc"}}
+
+---
+
+## Gate Rejected
+**Timestamp**: 2026-11-30T04:37:13Z
+**Event**: GATE_REJECTED
+**Stage**: code-generation
+**Feedback**: 1 — ทำผ่าน Code Generation แบบจำกัดขอบเขต สร้างแค่นี้แล้วหยุดรออนุมัติ:\n\n- TonHet/contracts/api.md: ทุก endpoint + รูปแบบไฟล์นำเข้า + รูปแบบผลต้นเหตุ + รูปแบบผลถ้าไม่แก้ + summaryTh\n\n- TonHet/src/shared/types.ts\n\n- TonHet/contracts/fixtures/*.json: ตัวอย่าง response ของทุก endpoint ใช้เฉพาะตอน NEXT_PUBLIC_USE_MOCK=true ห้ามใช้เป็นทางสำรองตอน AI ไม่ตอบ และห้ามเอาค่ามาจาก expected\n\n- TASKS.md ที่ root ของ repo: แบ่งงานบุ้ค (src/app/api, src/server) กับคิว (หน้าเว็บ, components) เรียงตามลำดับสร้างใน intent และมีหัวข้อ Bugs\n\nเสร็จแล้ว commit, push แล้วหยุด\nOther: ยังไม่ไป Build and Test ทำแค่นี้แล้วพักงาน\n\n1. สัญญาหลักคือของทีม: TonHet/docs/api-draft.md + TonHet/src/lib/api/types.ts เพราะหน้าเว็บใช้อยู่แล้ว\n\n2. ลบ TonHet/src/shared/types.ts และ TonHet/contracts/ ที่ซ้ำ ถ้ามีกติกาที่ api-draft.md ยังไม่มี ให้ย้ายไปใส่ใน api-draft.md\n\n3. เพิ่มกติกาใน api-draft.md:\n\n   R-01 ชุดตั้งต้น = การนำเข้า bangna-multichannel.json เท่านั้น และมีทางล้างข้อมูลทั้งหมดก่อนนำเข้าชุดตั้งต้นในวันแข่ง\n\n   R-03 เรื่องใหม่ที่รวมเข้าใบงานเดิมใช้รหัสใบงานเดิม ระดับของใบงาน = ระดับที่เร่งด่วนที่สุดในใบงาน คู่ต้นเหตุเดิมเก็บเป็นความเชื่อมโยงเดียว\n\n   R-04 done = ทุกใบงานที่เปลี่ยนรันครบทุกขั้นแล้ว\n\n4. R-02 ยอมรับ: เรื่องที่ค้างรอวิเคราะห์ให้นำเข้าไฟล์เดิมซ้ำ / R-05 แก้ข้อความเป็น "ระบบขัดข้อง กดลองใหม่" / R-06 ย้าย /developers ไปเป็นงานของคิว / R-07 ใช้ป้ายภาษาไทยที่หน้าเว็บมีอยู่แล้ว\n\n5. แก้ TASKS.md ให้อ้างสัญญาของทีม แล้ว commit, push และพักงาน
+**Message Id**: 4d977cb3
+**Message Ids**: 64f0d3a5,4d977cb3
+**Git Name**: Tao
+
+---
+
+## Stage Revising
+**Timestamp**: 2026-11-30T04:37:13Z
+**Event**: STAGE_REVISING
+**Stage**: code-generation
+**Revision count**: 2
+**Feedback**: 1 — ทำผ่าน Code Generation แบบจำกัดขอบเขต สร้างแค่นี้แล้วหยุดรออนุมัติ:\n\n- TonHet/contracts/api.md: ทุก endpoint + รูปแบบไฟล์นำเข้า + รูปแบบผลต้นเหตุ + รูปแบบผลถ้าไม่แก้ + summaryTh\n\n- TonHet/src/shared/types.ts\n\n- TonHet/contracts/fixtures/*.json: ตัวอย่าง response ของทุก endpoint ใช้เฉพาะตอน NEXT_PUBLIC_USE_MOCK=true ห้ามใช้เป็นทางสำรองตอน AI ไม่ตอบ และห้ามเอาค่ามาจาก expected\n\n- TASKS.md ที่ root ของ repo: แบ่งงานบุ้ค (src/app/api, src/server) กับคิว (หน้าเว็บ, components) เรียงตามลำดับสร้างใน intent และมีหัวข้อ Bugs\n\nเสร็จแล้ว commit, push แล้วหยุด\nOther: ยังไม่ไป Build and Test ทำแค่นี้แล้วพักงาน\n\n1. สัญญาหลักคือของทีม: TonHet/docs/api-draft.md + TonHet/src/lib/api/types.ts เพราะหน้าเว็บใช้อยู่แล้ว\n\n2. ลบ TonHet/src/shared/types.ts และ TonHet/contracts/ ที่ซ้ำ ถ้ามีกติกาที่ api-draft.md ยังไม่มี ให้ย้ายไปใส่ใน api-draft.md\n\n3. เพิ่มกติกาใน api-draft.md:\n\n   R-01 ชุดตั้งต้น = การนำเข้า bangna-multichannel.json เท่านั้น และมีทางล้างข้อมูลทั้งหมดก่อนนำเข้าชุดตั้งต้นในวันแข่ง\n\n   R-03 เรื่องใหม่ที่รวมเข้าใบงานเดิมใช้รหัสใบงานเดิม ระดับของใบงาน = ระดับที่เร่งด่วนที่สุดในใบงาน คู่ต้นเหตุเดิมเก็บเป็นความเชื่อมโยงเดียว\n\n   R-04 done = ทุกใบงานที่เปลี่ยนรันครบทุกขั้นแล้ว\n\n4. R-02 ยอมรับ: เรื่องที่ค้างรอวิเคราะห์ให้นำเข้าไฟล์เดิมซ้ำ / R-05 แก้ข้อความเป็น "ระบบขัดข้อง กดลองใหม่" / R-06 ย้าย /developers ไปเป็นงานของคิว / R-07 ใช้ป้ายภาษาไทยที่หน้าเว็บมีอยู่แล้ว\n\n5. แก้ TASKS.md ให้อ้างสัญญาของทีม แล้ว commit, push และพักงาน
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-11-30T04:37:47Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Target**: Select-String -Path TonHet/docs/api-draft.md -Pattern '^#{1,4} ' -Encoding UTF8 | ForEach-Object { "$($_.LineNumber): $($_.Line)" }
+**Session**: sess_13d92ab7-977e-439f-bf65-f966655fcb05
+**Stage**: code-generation
+**Unit**: stage-level
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-11-30T04:37:48Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Target**: Select-String -Path TonHet/src/lib/api/types.ts,TonHet/src/lib/reference.ts,TonHet/src/server/ai.ts -Pattern 'export|ระบบขัดข้อง|AI_MODEL' -Encoding UTF8 | ForE
+**Session**: sess_13d92ab7-977e-439f-bf65-f966655fcb05
+**Stage**: code-generation
+**Unit**: stage-level
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:38:37Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Plan Approval Skipped
+**Timestamp**: 2026-11-30T04:38:41Z
+**Event**: PLAN_APPROVAL_SKIPPED
+**Stage**: code-generation
+**Details**: Plan approval off
+**Checkpoint**: plan-approval
+**Plan Target**: stage:code-generation
+**Intent**: 01a22a75-4ddb-7d60-97f8-4b775978709c
+**Directive Epoch**: sha256:765522fc5aee58e9dd4b3fdeb03bf7a518a8ae0f998df21210931407edeeab02
+**Run floor**: GATE_REJECTED:2026-11-30T04:37:13Z#1
+**Approval Fingerprint**: sha256:v3:ed92d8babc33d1fc9d9004738b012dacc9e5f959ac9f69638c5113077a25f9c2
+**Questions File**: aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-questions.md
+**Questions SHA-256**: ab30042cf452b6e7fb8799c31e23ce0101da791ee33f11c893fae7ed3a18ed69
+**Prompt SHA-256**: ca007bd74b491e67f143426a309b1df6520d391a7c13ae81f9d058bda8a824be
+**Source**: scope poc
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:38:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/unit-test-instructions.md
+**Context**: construction > code-generation > unit-test-instructions.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-30T04:39:26Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:44:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:44:20Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:44:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:47:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:47:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-30T04:48:02Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Message**: ## สรุปงาน (Subagent Summary)\n\nทำครบ 5 ข้อ ยกเว้นการลบไฟล์ (ขั้น 4) ที่ Kiro บล็อกไว้ ตอนนี้ `TonHet/src/shared/` และ `TonHet/contracts/` จึงยังอยู่ครบ ขั้น 7 เว้นไว้ให้ conductor ตามที่สั่ง\n\n### Prod
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:48:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:49:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:49:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:49:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-summary.md
+**Context**: construction > code-generation > code-summary.md
+
+---
+
+## Review Requested
+**Timestamp**: 2026-11-30T04:49:19Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:57bbcd3aab90e285ff21380d3ff35edf92b3fa99007e107a8ef5bcb64f52523e
+**Request Id**: review:ee6ccdf235ef7e37e6ad443bacd3eac9
+**Source Fingerprint**: 9b3b44cf98571d255a8ddf6803a1db81b93d46322b1c2376ed61d32baa185869
+**Review File**: .aidlc-engine/reviews/code-generation/stage/2a50eee6cf25d700/1.ee6ccdf235ef7e37e6ad443bacd3eac9.review.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-11-30T04:49:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/traceability.json
+**Context**: construction > code-generation > traceability.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-11-30T04:50:00Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-11-30T04:54:22Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict:** READY (รีวิวแบบให้ข้อมูลประกอบการตัดสินใจ มีปัญหาระดับ Critical 0 ข้อ และระดับ Major 2 ข้อ)\n\nผลรีวิวอยู่ที่ `aidlc/spaces/default/intents/
+**Review File Digest**: .aidlc-engine/reviews/code-generation/stage/2a50eee6cf25d700/1.ee6ccdf235ef7e37e6ad443bacd3eac9.review.md=e25304804bd06920a7f902362dc4c28f7b3204f82839d66ddcbd55b55bf261e8
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-11-30T04:54:30Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261130-tonhet-root-cause/.aidlc-engine/reviews/code-generation/stage/2a50eee6cf25d700/1.ee6ccdf235ef7e37e6ad443bacd3eac9.review.md
+**Context**: .aidlc-engine > reviews > code-generation > stage > 2a50eee6cf25d700 > 1.ee6ccdf235ef7e37e6ad443bacd3eac9.review.md
+
+---
+
+## Review Completed
+**Timestamp**: 2026-11-30T04:54:31Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:57bbcd3aab90e285ff21380d3ff35edf92b3fa99007e107a8ef5bcb64f52523e
+**Artifact Fingerprint**: sha256:57bbcd3aab90e285ff21380d3ff35edf92b3fa99007e107a8ef5bcb64f52523e
+**Request Id**: review:ee6ccdf235ef7e37e6ad443bacd3eac9
+**Request Source Fingerprint**: 9b3b44cf98571d255a8ddf6803a1db81b93d46322b1c2376ed61d32baa185869
+**Source Fingerprint**: 9b3b44cf98571d255a8ddf6803a1db81b93d46322b1c2376ed61d32baa185869
+**Source Listing**: sha256:dc3a192a60445d95ee42be84cbc589c9cd35f45a33611d61d859a2f1668cd187
+**Review Record**: .aidlc-engine/reviews/code-generation/stage/2a50eee6cf25d700/1.json
+**Review Record Digest**: sha256:ea9afa341d45e9048d4a2f4c735702f033407ba98dbff0e5f19119b277c6d6fa
+**Testing Contract**: sha256:615d0f211ddcd07aebccb0dd6a68c9e4b811c5fab93b04a37004687ace5379de
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-11-30T04:54:42Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Details**: Re-entering gate after revision
+**Next Stage**: build-and-test
+**Brief Digest**: sha256:a4fbe268b40fb40f1434fe7cc21d142a3f1db4459949b5ec45dbbbe9bb32580d
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-generation-plan.md=not-run; required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/unit-test-instructions.md=not-run; required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/code-summary.md=not-run; required-sections@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/traceability.json=not-run; traceability@aidlc/spaces/default/intents/261130-tonhet-root-cause/construction/code-generation/traceability.json=not-run
+**Open Decisions**: 0
+**Question Id**: d5736343
+**Question Type**: gate
+**Question Chat**: sess_13d92ab7-977e-439f-bf65-f966655fcb05
+**Question Shows**: sha256:34c9c922844c7d1131c8dbb9c6ae882966ebe8ba7db3b3cd635202da70579b6d
+
+---

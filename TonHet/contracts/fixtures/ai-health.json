@@ -1,9 +1,0 @@
-{
-  "ok": true,
-  "reply": "pong",
-  "model": "claude-opus-5-5",
-  "inputTokens": 31,
-  "outputTokens": 9,
-  "ms": 1204,
-  "attempts": 1
-}

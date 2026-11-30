@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "id": "01a22a74-417c-7075-8b4c-dcba0c779de9",
+      "source": {
+        "kind": "managed",
+        "path": "documents/intent.md"
+      },
+      "sha256": "1bfff53bb4ec764a3a1ab8388ad3eb6640cfbf31e0262d794c90e30ae754f3aa",
+      "bytes": 39613,
+      "indexed_at": "2026-11-30T03:16:31.731Z",
+      "extraction": {
+        "state": "extracted",
+        "extractor": {
+          "name": "builtin-text",
+          "version": "1"
+        },
+        "chars": 16952,
+        "truncated": false,
+        "source_revision": "1bfff53bb4ec764a3a1ab8388ad3eb6640cfbf31e0262d794c90e30ae754f3aa"
+      },
+      "summary": {
+        "state": "absent"
+      },
+      "content": "documentkb/01a22a74-417c-7075-8b4c-dcba0c779de9/content.md",
+      "content_sha256": "1bfff53bb4ec764a3a1ab8388ad3eb6640cfbf31e0262d794c90e30ae754f3aa",
+      "copied_from": {
+        "path": "intent.md",
+        "sha256": "1bfff53bb4ec764a3a1ab8388ad3eb6640cfbf31e0262d794c90e30ae754f3aa"
+      }
+    }
+  ]
+}
